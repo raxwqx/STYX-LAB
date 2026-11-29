@@ -7,6 +7,7 @@
 **English** &nbsp;·&nbsp; [Türkçe](README_TR.md)
 
 [![tests](https://img.shields.io/github/actions/workflow/status/raxwqx/STYX-LAB/tests.yml?branch=main&style=flat-square&label=tests&labelColor=14243A&color=1F3A5F&logo=githubactions&logoColor=F2E8D5)](https://github.com/raxwqx/STYX-LAB/actions/workflows/tests.yml)
+[![ci](https://img.shields.io/github/actions/workflow/status/raxwqx/STYX-LAB/tests.yml?branch=main&style=flat-square&label=ci&labelColor=14243A&logo=githubactions&logoColor=F2E8D5)](https://github.com/raxwqx/STYX-LAB/actions/workflows/tests.yml)
 [![release](https://img.shields.io/github/v/release/raxwqx/STYX-LAB?style=flat-square&labelColor=14243A&color=F2E8D5&logo=github&logoColor=14243A)](https://github.com/raxwqx/STYX-LAB/releases)
 [![python](https://img.shields.io/badge/python-3.11%2B-F2E8D5?style=flat-square&labelColor=14243A&logo=python&logoColor=14243A)](pyproject.toml)
 [![license](https://img.shields.io/badge/license-MIT-F2E8D5?style=flat-square&labelColor=14243A&logo=opensourceinitiative&logoColor=14243A)](LICENSE)
