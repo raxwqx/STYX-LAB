@@ -41,10 +41,14 @@ entire loop — profile, server, checks, grading, report — fits in four module
 and you can audit all of it.
 
 <div align="center">
-  <img src="assets/pipeline.svg" alt="Assessment pipeline: profile, local server, header inspection, nine checks with grading, JSON and Markdown reports" width="100%">
+  <a href="https://raxwqx.github.io/STYX-LAB/">
+    <img src="assets/pipeline.svg" alt="Assessment pipeline: profile, local server, header inspection, nine checks with grading, JSON and Markdown reports" width="100%">
+  </a>
 </div>
 
 <div align="center"><sub>The stages run in order, locally. The note at the bottom is the part that makes the output safe to publish.</sub></div>
+
+<div align="center"><sub><a href="https://raxwqx.github.io/STYX-LAB/">open the live pipeline</a> &#183; click a stage to read its code and the command that runs it</sub></div>
 
 <div align="center"><sub><a href="docs/ARCHITECTURE.md">read the architecture notes</a> &#183; every stage is one module</sub></div>
 
@@ -222,9 +226,11 @@ STYX-LAB/
     web/security_headers_lab.py local HTTP server and profiles
   tests/                        51 unit and integration tests
   tools/make_assets.py          hero, pipeline, GIF and MP4 from real output
+  tools/make_site.py            docs/index.html from the real source
   assets/                       hero, pipeline, demo, divider, logo
-  docs/                         architecture, methodology, scenarios
+  docs/                         architecture, methodology, scenarios, live pipeline
   .github/workflows/tests.yml   Python 3.11–3.13 CI
+  .github/workflows/pages.yml   publishes docs/ to GitHub Pages
   CHANGELOG.md
   CONTRIBUTING.md
   ROADMAP.md
@@ -247,11 +253,14 @@ OS, Python version, the exact command, and the output.
 $ python3 -m unittest discover -s tests -v   # 51 tests
 $ python3 -m compileall -q lab tests
 $ python3 tools/make_assets.py               # needs pillow + ffmpeg
+$ python3 tools/make_site.py                 # rebuild docs/index.html
 ```
 
 Every result in this repository was produced by the code in this repository.
 There are no placeholder screenshots and no fabricated timings. The asset
-script starts the real lab, captures the real output, and stops it again.
+script starts the real lab, captures the real output, and stops it again. The
+pipeline page pulls its snippets from the live modules with `inspect`, and CI
+fails if `docs/index.html` is out of date.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Keep
 experiments local and reproducible, add tests for new behaviour, and never
