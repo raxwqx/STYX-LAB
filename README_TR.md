@@ -41,10 +41,14 @@ kontrolden derecelendirmeye ve rapora kadar tüm döngünün dört modüle sığ
 hepsini denetleyebilmeniz.
 
 <div align="center">
-  <img src="assets/pipeline.svg" alt="Değerlendirme akışı: profil, yerel sunucu, başlık incelemesi, derecelendirmeli dokuz kontrol, JSON ve Markdown raporları" width="100%">
+  <a href="https://raxwqx.github.io/STYX-LAB/">
+    <img src="assets/pipeline.svg" alt="Değerlendirme akışı: profil, yerel sunucu, başlık incelemesi, derecelendirmeli dokuz kontrol, JSON ve Markdown raporları" width="100%">
+  </a>
 </div>
 
 <div align="center"><sub>Aşamalar sırayla ve yerel olarak çalışır. Alttaki not, çıktıyı yayınlanabilir kılan kısımdır.</sub></div>
+
+<div align="center"><sub><a href="https://raxwqx.github.io/STYX-LAB/">canlı akışı açın</a> &#183; bir aşamaya tıklayınca kodu ve onu çalıştıran komut görünür</sub></div>
 
 <div align="center"><sub><a href="docs/ARCHITECTURE.md">mimari notlarını okuyun</a> &#183; her aşama bir modül</sub></div>
 
@@ -222,9 +226,11 @@ STYX-LAB/
     web/security_headers_lab.py yerel HTTP sunucusu ve profiller
   tests/                        51 birim ve entegrasyon testi
   tools/make_assets.py          gerçek çıktıdan hero, pipeline, GIF ve MP4
+  tools/make_site.py            gerçek kaynaktan docs/index.html
   assets/                       hero, pipeline, demo, divider, logo
-  docs/                         mimari, metodoloji, senaryolar
+  docs/                         mimari, metodoloji, senaryolar, canlı akış
   .github/workflows/tests.yml   Python 3.11–3.13 CI
+  .github/workflows/pages.yml   docs/ klasörünü GitHub Pages'e yayınlar
   CHANGELOG.md
   CONTRIBUTING.md
   ROADMAP.md
@@ -247,11 +253,13 @@ Python sürümünüzü, tam komutu ve çıktıyı ekleyin.
 $ python3 -m unittest discover -s tests -v   # 51 test
 $ python3 -m compileall -q lab tests
 $ python3 tools/make_assets.py               # pillow + ffmpeg gerekir
+$ python3 tools/make_site.py                 # docs/index.html yeniden üretilir
 ```
 
 Bu depodaki her sonuç, bu depodaki kod tarafından üretildi. Yer tutucu ekran
 görüntüsü ve uydurma süre yok. Görsel betiği gerçek laboratuvarı başlatır,
-gerçek çıktıyı yakalar ve durdurur.
+gerçek çıktıyı yakalar ve durdurur. Akış sayfası kod parçalarını çalışan
+modüllerden `inspect` ile çeker; `docs/index.html` güncel değilse CI düşer.
 
 Pull request açmadan önce [CONTRIBUTING.md](CONTRIBUTING.md) dosyasını okuyun.
 Deneyleri yerel ve tekrarlanabilir tutun, yeni davranış için test ekleyin ve

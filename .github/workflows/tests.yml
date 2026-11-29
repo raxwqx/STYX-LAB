@@ -30,3 +30,18 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Compile Python sources
         run: python -m compileall -q lab tests
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Rebuild the pipeline page
+        run: python tools/make_site.py
+      - name: Check the committed page is current
+        run: git diff --exit-code docs/index.html
