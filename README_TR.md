@@ -15,11 +15,11 @@
 
 ---
 
-> Makinenizden çıkmayan bir güvenlik başlıkları laboratuvarı.
+> Bir öğleden sonrada okuyabileceğiniz bir güvenlik başlıkları laboratuvarı.
 >
-> ◆ &nbsp;Tek loopback sunucusunda üç profil.
-> ◆ &nbsp;Varlık kontrolü artı dereceli bulgular.
-> ◆ &nbsp;Arşivleyebileceğiniz JSON ve Markdown kanıtları.
+> ◆ &nbsp;Container yok. Dört Python modülü ve standart kütüphane.
+> ◆ &nbsp;Dış hedef yok. Her istek `127.0.0.1` adresine gider.
+> ◆ &nbsp;Gizli kontrol yok. Dokuz kontrol, sekiz bulgu, her değer yazılı.
 
 <div align="center">
   <img src="assets/demo.gif" alt="Gerçek bir terminal kaydı: weak profili açılıyor, başlıklar inceleniyor ve dereceli rapor medium eşiğini tetikliyor" width="880">
@@ -31,59 +31,51 @@
 
 ## Nedir?
 
-STYX-LAB, yerel çalışan bir HTTP güvenlik başlıkları laboratuvarıdır. Aynı küçük
-sayfayı üç profilde sunar — `secure`, `baseline` ve `weak` — böylece gerçek yanıtı
-inceleyebilir, dokuz yerel kontrol çalıştırabilir, başlık değerlerini
-derecelendirebilir ve sonucu JSON ile Markdown olarak yazabilirsiniz.
+STYX-LAB sıfırdan yazılmış bir HTTP güvenlik başlıkları laboratuvarıdır. Aynı
+sayfayı üç profilde sunar, yanıtı başlık başlık gezer, gördüğü her değeri
+derecelendirir ve kanıtı JSON ile Markdown olarak yazar.
 
-`127.0.0.1` dışına hiçbir şey taranmaz, çözümlenmez veya gönderilmez. Container
-yok, dış hedef yok, çalışma zamanı bağımlılığı yok.
+Amaç üretim sınıfı bir tarayıcıyla yarışmak değil. Amaç, profilden sunucuya,
+kontrolden derecelendirmeye ve rapora kadar tüm döngünün dört modüle sığması ve
+hepsini denetleyebilmeniz.
 
 <div align="center">
   <img src="assets/pipeline.svg" alt="Değerlendirme akışı: profil, yerel sunucu, başlık incelemesi, derecelendirmeli dokuz kontrol, JSON ve Markdown raporları" width="100%">
 </div>
 
-<div align="center"><sub>Her aşama yerel bir adım. Alttaki kural, çıktıyı yayınlanabilir kılan kısım.</sub></div>
+<div align="center"><sub>Aşamalar sırayla ve yerel olarak çalışır. Alttaki not, çıktıyı yayınlanabilir kılan kısımdır.</sub></div>
+
+<div align="center"><sub><a href="docs/ARCHITECTURE.md">mimari notlarını okuyun</a> &#183; her aşama bir modül</sub></div>
 
 <div align="center">
   <img src="assets/divider.svg" alt="" width="100%">
 </div>
 
-## Profiller
+## Kurulum
 
-| Profil | Varsayılan port | Davranış |
-|:--|:--:|:--|
-| `secure` | `8766` | Tanımlı eğitim güvenlik başlıklarını gönderir |
-| `baseline` | `8765` | Beş eğitim başlığını göndermez |
-| `weak` | `8767` | Beş başlığı da bilerek güvensiz değerlerle gönderir |
+STYX-LAB saf Python bir pakettir; derlenecek bir şey ve çalışma zamanı
+bağımlılığı yoktur. Python 3.11 veya üstü. Sunucu yalnızca standart
+kütüphaneyi kullanır; CI Linux üzerinde Python 3.11, 3.12 ve 3.13 ile çalışır.
 
-Üçü de `Cache-Control: no-store` gönderir. `baseline` ve `weak` karşılaştırma
-profilleridir; dağıtım şablonu değildir.
+**Kaynaktan** (düzenlenebilir, test paketi dahil):
 
-Alıştırma için asıl faydalı olan `weak`: her başlık mevcut olduğu için yalnızca
-varlığa bakan bir kontrol temiz görünür, derecelendirici ise değerlerin neden
-tehlikeli olduğunu gösterir. Laboratuvarın anlatmak istediği fark budur.
+```console
+$ git clone https://github.com/raxwqx/STYX-LAB
+$ cd STYX-LAB
+$ python3 -m venv .venv && . .venv/bin/activate
+$ pip install -e .
+$ styx-lab
+```
 
-### Beş başlık
-
-| Başlık | `secure` değeri | `weak` değeri |
-|:--|:--|:--|
-| `Content-Security-Policy` | `default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'` | `default-src * 'unsafe-inline' 'unsafe-eval'; object-src *` |
-| `X-Content-Type-Options` | `nosniff` | `sniff` |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` | `unsafe-url` |
-| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | `camera=*, microphone=*, geolocation=*` |
-| `X-Frame-Options` | `DENY` | `ALLOWALL` |
+`styx-lab` terminal kontrol panelini açar. Kurulum yapmadan bir klonda
+`python3 lab/tui.py` aynı işi yapar. Laboratuvarın kendisi kurulum gerektirmez:
+`python3 lab/web/security_headers_lab.py` doğrudan klondan çalışır.
 
 ---
 
 ## Hızlı başlangıç
 
-Python 3.11 veya üstü. Üçüncü taraf çalışma zamanı paketi yok; `curl` isteğe
-bağlı.
-
 ```console
-$ git clone https://github.com/raxwqx/STYX-LAB.git
-$ cd STYX-LAB
 $ python3 lab/web/security_headers_lab.py --profile secure --port 8766
 STYX-LAB 1.1.0 | profile=secure
 STYHQ local node: http://127.0.0.1:8766/
@@ -112,22 +104,14 @@ JSON report: reports/latest-assessment.json
 Markdown report: reports/latest-assessment.md
 ```
 
-### `weak` profili üzerinde tespit alıştırması
+Asıl ilginç koşu `weak` profili. Her başlık mevcut olduğu için yalnızca varlığa
+bakan bir kontrol temiz görünür:
 
 ```console
 $ python3 lab/web/security_headers_lab.py --profile weak --port 8767
 STYX-LAB 1.1.0 | profile=weak
 STYHQ local node: http://127.0.0.1:8767/
 Press Ctrl+C to stop.
-```
-
-```console
-$ curl -sI 127.0.0.1:8767 | grep -E 'HTTP|Server|Content-Security|X-Frame|Referrer'
-HTTP/1.0 200 OK
-Server: STYX-LAB/1.1.0
-Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval'; object-src *
-Referrer-Policy: unsafe-url
-X-Frame-Options: ALLOWALL
 ```
 
 ```console
@@ -142,25 +126,27 @@ $ echo $?
 1
 ```
 
-Eşik tetiklendiğinde rapor yine de yazılır; böylece kanıt, başarısız kapıya
+Eşik tetiklendiğinde rapor yine de yazılır; böylece kanıt, başarısız koşuya
 rağmen korunur.
 
-### Kontrol paneli
+---
 
-Menü tercih ederseniz depo kökünde `python3 lab/tui.py` çalıştırın.
+## Beş başlık
 
-| Tuş | Eylem |
-|:--:|:--|
-| `1` | `secure` profilini başlat |
-| `2` | `baseline` profilini başlat |
-| `3` | `weak` profilini başlat |
-| `4` | Test paketini çalıştır |
-| `5` | Yerel değerlendirme çalıştır |
-| `6` | Senaryo rehberini oku |
-| `0` | Çık |
+| Başlık | `secure` değeri | `weak` değeri |
+|:--|:--|:--|
+| `Content-Security-Policy` | `default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'` | `default-src * 'unsafe-inline' 'unsafe-eval'; object-src *` |
+| `X-Content-Type-Options` | `nosniff` | `sniff` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | `unsafe-url` |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | `camera=*, microphone=*, geolocation=*` |
+| `X-Frame-Options` | `DENY` | `ALLOWALL` |
 
-`STYXLAB_NO_ANIMATION=1` ve `NO_COLOR=1` desteklenir. Açılıştaki kilit
-animasyonu marka görselidir; kimlik doğrulama veya erişim kontrolü değildir.
+`baseline` profili beşini de göndermez. Üç profil de `Cache-Control: no-store`
+gönderir. `weak` değerleri eğitim malzemesidir; asla dağıtım şablonu değildir.
+
+Profil tablosunun tamamı
+[`lab/web/security_headers_lab.py`](lab/web/security_headers_lab.py) içinde,
+derecelendirme kuralları ise [`lab/headers.py`](lab/headers.py) içinde.
 
 ---
 
@@ -179,7 +165,17 @@ koşunun ürettiği bulgular:
 | **LOW** | `X-Content-Type-Options` | X-Content-Type-Options `nosniff` değil, `sniff` |
 
 Toplam sekiz bulgu: **1 HIGH, 5 MEDIUM, 2 LOW**. `secure` profili hiç bulgu
-üretmez.
+üretmez. Her bulgu etkilenen başlığı, kısa bir açıklamayı ve düzeltme ipucunu
+taşır.
+
+Dikkat edilmesi gereken iki şey:
+
+- **`PASS` güvenli demek değildir.** `weak` profili dokuz kontrolün hepsinden
+  geçer ve yine de sekiz bulgu üretir. Kontroller tanımlı profili doğrular;
+  bulgular o profilin neden üretime asla gitmemesi gerektiğini anlatır.
+- **`--fail-on` kapıdır.** Bulgular, siz istemedikçe çıkış kodunu değiştirmez.
+  `--fail-on medium` weak profilde `1` ile çıkar ve JSON ile Markdown raporları
+  yine de yazılır.
 
 | Durum | Anlamı |
 |:--|:--|
@@ -187,69 +183,30 @@ Toplam sekiz bulgu: **1 HIGH, 5 MEDIUM, 2 LOW**. `secure` profili hiç bulgu
 | `FAIL` | Bir veya daha fazla kontrol eşleşmedi |
 | `UNAVAILABLE` | Yerel yanıt alınamadı veya ayrıştırılamadı |
 
-`PASS` bir güvenlik denetimi değildir. `weak` profili dokuz kontrolün hepsinden
-geçer ve yine de sekiz bulgu üretir — ders bu farktadır.
-
-### `--fail-on` eşiği
-
-Bulgular varsayılan olarak çıkış kodunu değiştirmez. CI veya betikler için eşik
-belirleyin:
-
-| Değer | Etki |
-|:--|:--|
-| `none` | Bulgu yüzünden asla başarısız olma (varsayılan) |
-| `low` | LOW ve üstünde başarısız ol |
-| `medium` | MEDIUM ve üstünde başarısız ol |
-| `high` | HIGH ve üstünde başarısız ol |
-| `critical` | Yalnızca CRITICAL için başarısız ol |
-
 ---
 
-## Raporlar
+## Dürüstlük bölümü
 
-```text
-reports/
-├── latest-assessment.json
-└── latest-assessment.md
-```
+Güvenlik araçları iddialı cümleleri sever. Bu laboratuvarın yapmadıklarının
+tam listesi:
 
-JSON raporu araç sürümünü, hedefi, profili, kapsamı, kanıtıyla birlikte her
-kontrolü, bulgu özetini ve düzeltme ipucuyla birlikte her bulguyu kaydeder.
-Markdown raporu aynı kanıtı incelenebilir bir tablo olarak sunar.
+- **Dış tarama yok.** Sunucu `127.0.0.1` üzerine bağlanır; rapor yalnızca bu
+  loopback adresiyle konuşur. Hiçbir ana bilgisayar adı çözülmez.
+- **Üretim denetimi yok.** `PASS`, yerel laboratuvarın tanımlı gibi
+  davrandığını doğrular. Gerçek bir uygulama hakkında hiçbir şey söylemez.
+- **Kimlik doğrulama, TLS veya uygulama mantığı yok.** Bu bir başlık
+  laboratuvarı, web çatısı değil.
+- **Güvenli `weak` profili yok.** `weak` bilerek güvensizdir. Asla dağıtmayın
+  ve değerlerini gerçek bir şeye kopyalamayın.
+- **Evrensel sertleştirme temeli yok.** `secure` değerleri eğitim değerleridir.
+  Gerçek bir dağıtım kendi politikasını ve kendi incelemesini gerektirir.
+- **Özel rapor yok.** Raporlar hedef ve ortam bilgisi içerir. Yayınlamadan önce
+  okuyun.
+- **Tarayıcı veya exploit aracı yok.** Payload motoru, fuzzing ve hedef keşfi
+  yoktur.
 
-```console
-$ python3 -m lab.report --port 8766 --output-dir reports/demo --timeout 5
-```
-
-`--timeout` her yerel istek için geçerlidir (varsayılan `2` saniye, en fazla
-`30`). Raporları yayınlamadan önce gözden geçirin; ortam bilgisi içerirler.
-
----
-
-## Uç noktalar
-
-| Uç nokta | Yöntem | Amaç |
-|:--|:--:|:--|
-| `/` | GET | Eğitim ana sayfası |
-| `/health` | GET | JSON servis durumu |
-| `/api/headers` | GET | Etkin profil ve başlık üst verisi |
-| bilinmeyen yol | GET | JSON 404 yanıtı |
-
-Servis yalnızca `127.0.0.1` üzerine bağlanır.
-
----
-
-## Testler
-
-```console
-$ python3 -m unittest discover -s tests -v   # 51 test
-$ python3 -m compileall -q lab tests
-```
-
-GitHub Actions iki komutu da Python 3.11, 3.12 ve 3.13 üzerinde çalıştırır.
-
-Görselleri `python3 tools/make_assets.py` ile yeniden üretin (Pillow ve ffmpeg
-gerekir). Betik gerçek laboratuvarı başlatır, gerçek çıktıyı yakalar ve durdurur.
+Bir iddia bu README'de veya [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+içinde yoksa laboratuvar o iddiayı yapmıyor.
 
 ---
 
@@ -257,60 +214,50 @@ gerekir). Betik gerçek laboratuvarı başlatır, gerçek çıktıyı yakalar ve
 
 ```text
 STYX-LAB/
-├── lab/
-│   ├── headers.py                  kontroller, derecelendirme, özetler
-│   ├── report.py                   JSON + Markdown kanıtı
-│   ├── tui.py                      terminal kontrol paneli
-│   └── web/security_headers_lab.py yerel HTTP sunucusu ve profiller
-├── tests/                          51 birim ve entegrasyon testi
-├── tools/make_assets.py            gerçek çıktıdan hero, pipeline, GIF ve MP4
-├── assets/                         hero, pipeline, demo, logo
-├── docs/                           mimari, metodoloji, senaryolar
-├── .github/workflows/tests.yml     Python 3.11–3.13 CI
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── ROADMAP.md
-└── SECURITY.md
+  lab/
+    headers.py                  kontroller, derecelendirme, özetler
+    report.py                   JSON + Markdown kanıtı
+    tui.py                      terminal kontrol paneli
+    web/security_headers_lab.py yerel HTTP sunucusu ve profiller
+  tests/                        51 birim ve entegrasyon testi
+  tools/make_assets.py          gerçek çıktıdan hero, pipeline, GIF ve MP4
+  assets/                       hero, pipeline, demo, divider, logo
+  docs/                         mimari, metodoloji, senaryolar
+  .github/workflows/tests.yml   Python 3.11–3.13 CI
+  CHANGELOG.md
+  CONTRIBUTING.md
+  ROADMAP.md
+  SECURITY.md
 ```
 
 ---
 
-## Kapsam ve sorumlu kullanım
+## Sorular
 
-STYX-LAB savunma odaklı, eğitim amaçlı bir projedir. Mevcut uygulama:
+Bir profil, yanlış görünen bir bulgu veya yeni bir senaryo fikri için
+[Issues](https://github.com/raxwqx/STYX-LAB/issues) açın. İşletim sisteminizi,
+Python sürümünüzü, tam komutu ve çıktıyı ekleyin.
 
-- `127.0.0.1` üzerine bağlı yerel bir HTTP servisi sunar;
-- yalnızca bu yerel servisi değerlendirir;
-- dış hedefleri taramaz veya uzak ana bilgisayar adlarını çözmez;
-- genel amaçlı bir güvenlik açığı tarayıcısı değildir;
-- herkese açık üretim dağıtımı için tasarlanmamıştır.
+---
 
-Güvenlik araçlarını yalnızca sahibi olduğunuz veya açık izin aldığınız
-sistemlerde kullanın. Bkz. [SECURITY.md](SECURITY.md).
+## Geliştirme
 
-## Yol haritası
+```console
+$ python3 -m unittest discover -s tests -v   # 51 test
+$ python3 -m compileall -q lab tests
+$ python3 tools/make_assets.py               # pillow + ffmpeg gerekir
+```
 
-Mevcut sürüm HTTP güvenlik başlıkları laboratuvarıdır. Uzun vadeli hedef; OSINT
-iş akışları, dijital adli bilişim ve izole savunma alıştırmaları için modüler bir
-platform oluşturmak. Her yetenek kademeli olarak, gerçek olduğunda belgelenerek
-eklenir. Bkz. [ROADMAP.md](ROADMAP.md); gelecek fikirleri mevcut özellik
-değildir.
+Bu depodaki her sonuç, bu depodaki kod tarafından üretildi. Yer tutucu ekran
+görüntüsü ve uydurma süre yok. Görsel betiği gerçek laboratuvarı başlatır,
+gerçek çıktıyı yakalar ve durdurur.
 
-## Katkı
+Pull request açmadan önce [CONTRIBUTING.md](CONTRIBUTING.md) dosyasını okuyun.
+Deneyleri yerel ve tekrarlanabilir tutun, yeni davranış için test ekleyin ve
+kimlik bilgilerini ya da özel verileri asla commit etmeyin.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) dosyasını okuyun, deneyleri yerel ve
-tekrarlanabilir tutun, yeni davranış için test ekleyin ve kimlik bilgilerini ya
-da özel verileri asla commit etmeyin.
+---
 
 ## Lisans
 
 MIT. Bkz. [LICENSE](LICENSE).
-
----
-
-<p align="center">
-  <strong>STYX-LAB</strong><br>
-  <sub>Sorumlu araştır. Dikkatle incele. Açıkça geliştir.</sub><br><br>
-  <a href="https://github.com/raxwqx/STYX-LAB">GitHub Deposu</a> ·
-  <a href="https://github.com/raxwqx">Geliştirici Profili</a>
-</p>
