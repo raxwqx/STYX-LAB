@@ -15,13 +15,22 @@ STYX-LAB is intentionally local-first and dependency-free at runtime.
 - `lab/report.py` checks one explicitly selected loopback port and produces
   JSON and Markdown evidence reports. It does not resolve or contact remote hosts.
 - `tests/` validates HTTP behavior, report output, UI startup, and source layout.
+- `tools/make_site.py` builds `docs/index.html`, the interactive pipeline. The
+  page pulls each stage from the modules with `inspect`; the `site` job in CI
+  rebuilds it and fails if the committed page is stale.
 - `.github/workflows/tests.yml` runs regression tests on supported Python versions.
+- `.github/workflows/pages.yml` publishes `docs/` to GitHub Pages.
 
 ## Boundaries
 
 The server binds to `127.0.0.1` only. The assessment module hard-codes the same
 loopback host. The report is evidence about the specific training endpoint,
 not a guarantee that a complete application is secure.
+
+## Live map
+
+The same five stages are clickable at <https://raxwqx.github.io/STYX-LAB/>.
+Selecting a stage shows its source and the command that runs it.
 
 ## Data flow
 

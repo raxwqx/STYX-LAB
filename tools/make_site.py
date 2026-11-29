@@ -63,10 +63,11 @@ def build_stages():
             "module": "lab/web/security_headers_lab.py",
             "title": "Three profiles, one mapping",
             "blurb": (
-                "A profile is a dictionary, not a mode switch. baseline sends "
-                "none of the five headers, secure sends the training values, "
-                "and weak sends five values that are deliberately wrong. The "
-                "server reads whichever mapping it was started with."
+                "A profile is a dictionary, not a mode switch. The baseline "
+                "profile sends none of the five headers, secure sends the "
+                "training values, and weak sends five values that are "
+                "deliberately wrong. The server reads whichever mapping it was "
+                "started with."
             ),
             "command": (
                 "python3 lab/web/security_headers_lab.py "
