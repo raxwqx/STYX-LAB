@@ -3,39 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>STYX-LAB — interactive pipeline</title>
-<meta name="description" content="Click through the five stages of a local HTTP security headers lab.">
+<title>STYX-LAB — local-first HTTP security headers lab</title>
+<meta name="description" content="STYX-LAB serves one page under three profiles, reads the headers it actually sends, grades every value, and writes JSON and Markdown evidence. Loopback only.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314243a'/%3E%3Cpath d='M16 7l9 9-9 9-9-9z' fill='%23f2e8d5'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #0b1524;
-    --bg-2: #0e1a2b;
-    --panel: #101e31;
-    --panel-2: #14243a;
-    --edge: #2a3e57;
-    --edge-soft: #1e3350;
-    --fg: #cfc7b5;
-    --bright: #f2e8d5;
-    --dim: #8fa0b5;
-    --faint: #6f8198;
-    --ok: #7fc8a0;
-    --warn: #e8ae72;
+    --ink: #05070b;
+    --bg: #080b11;
+    --navy: #14243a;
+    --navy-soft: #0e1a2b;
+    --panel: rgba(17, 29, 46, 0.66);
+    --cream: #f2e8d5;
+    --cream-2: #d9d0bd;
+    --text: #c4beaf;
+    --dim: #8b95a5;
+    --faint: #66707f;
+    --line: rgba(242, 232, 213, 0.11);
+    --line-soft: rgba(242, 232, 213, 0.06);
+    --accent: #e9dcbf;
     --mono: ui-monospace, SFMono-Regular, "Fira Code", "DejaVu Sans Mono", monospace;
     --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
   }
 
   * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
 
   html, body { margin: 0; min-height: 100%; }
 
   body {
     background: var(--bg);
-    color: var(--fg);
+    color: var(--text);
     font-family: var(--sans);
-    line-height: 1.55;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
 
@@ -43,114 +45,288 @@
     content: "";
     position: fixed;
     inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, var(--edge-soft) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--edge-soft) 1px, transparent 1px);
-    background-size: 32px 32px;
-    opacity: 0.5;
     z-index: 0;
-  }
-
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(55% 45% at 84% 0%, rgba(242, 232, 213, 0.07), transparent 70%),
-      radial-gradient(45% 40% at 8% 100%, rgba(77, 123, 171, 0.20), transparent 70%);
-    z-index: 0;
+      radial-gradient(60% 42% at 78% -8%, rgba(20, 36, 58, 0.85), transparent 72%),
+      radial-gradient(40% 34% at 4% 104%, rgba(20, 36, 58, 0.45), transparent 76%);
+  }
+
+  .progress {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 20;
+    width: 100%;
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, transparent, var(--cream) 70%, var(--cream));
+    opacity: 0.7;
   }
 
   header, main, footer { position: relative; z-index: 1; }
 
-  .shell { width: min(1180px, 100% - 40px); margin: 0 auto; }
+  .shell { width: min(1120px, 100% - 40px); margin: 0 auto; }
 
-  header { border-bottom: 1px solid var(--edge-soft); }
+  a { color: inherit; }
+
+  header { border-bottom: 1px solid var(--line-soft); }
 
   .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    padding: 22px 0 18px;
+    padding: 20px 0 17px;
     flex-wrap: wrap;
   }
 
-  .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .mark { font-family: var(--mono); font-size: 26px; line-height: 1; color: var(--bright); }
-  .name {
+  .brand { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+  .mark {
     font-family: var(--mono);
     font-size: 24px;
+    line-height: 1;
+    color: var(--cream);
+    animation: breathe 6s ease-in-out infinite;
+  }
+  .name {
+    font-family: var(--mono);
+    font-size: 20px;
     font-weight: 700;
-    letter-spacing: 7px;
-    color: var(--bright);
+    letter-spacing: 6px;
+    color: var(--cream);
   }
   .tag {
     font-family: var(--mono);
     font-size: 10px;
-    letter-spacing: 3px;
+    letter-spacing: 2.4px;
     text-transform: uppercase;
     color: var(--faint);
-    border-left: 1px solid var(--edge);
+    border-left: 1px solid var(--line);
     padding-left: 12px;
   }
 
-  nav { font-family: var(--mono); font-size: 12px; color: var(--faint); }
-  nav a { color: var(--dim); text-decoration: none; }
-  nav a:hover, nav a:focus-visible { color: var(--bright); text-decoration: underline; }
-  nav span { margin: 0 8px; color: var(--faint); }
+  nav { display: flex; align-items: center; gap: 18px; font-family: var(--mono); font-size: 11px; }
+  nav a {
+    color: var(--dim);
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+  nav a:hover, nav a:focus-visible { color: var(--cream); border-color: var(--cream); }
 
-  main { flex: 1; }
-
-  .lede { padding: 38px 0 24px; }
+  main { display: block; }
 
   .eyebrow {
-    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 16px;
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 5px;
+    font-size: 10.5px;
+    letter-spacing: 3.4px;
+    text-transform: uppercase;
     color: var(--dim);
   }
 
-  h1 {
-    margin: 0 0 10px;
-    font-family: var(--mono);
-    font-size: clamp(25px, 4vw, 38px);
-    font-weight: 600;
-    letter-spacing: -0.4px;
-    color: var(--bright);
+  .eyebrow .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 rgba(233, 220, 191, 0.5);
+    animation: ping 2.6s ease-out infinite;
   }
 
-  .sub { margin: 0; max-width: 74ch; color: var(--dim); font-size: 15px; }
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    align-items: center;
+    gap: 48px;
+    padding: 84px 0 72px;
+  }
 
-  .live {
+  h1 {
+    margin: 0 0 22px;
+    font-size: clamp(34px, 5vw, 58px);
+    line-height: 1.06;
+    font-weight: 550;
+    letter-spacing: -1.2px;
+    color: var(--cream);
+  }
+
+  h1 em {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.4px;
+    color: var(--accent);
+  }
+
+  .lede { margin: 0 0 28px; max-width: 56ch; font-size: 16px; color: var(--text); }
+  .lede code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    color: var(--cream-2);
+    background: rgba(242, 232, 213, 0.07);
+    border: 1px solid var(--line-soft);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .btn {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    margin-left: 12px;
+    gap: 8px;
+    padding: 11px 18px;
+    border: 1px solid var(--cream);
+    border-radius: 7px;
+    background: var(--cream);
+    color: #10141c;
     font-family: var(--mono);
     font-size: 11px;
-    color: var(--ok);
-    white-space: nowrap;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform 160ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+  .btn:hover, .btn:focus-visible { transform: translateY(-2px); }
+  .btn.ghost { background: transparent; color: var(--cream); border-color: var(--line); }
+  .btn.ghost:hover, .btn.ghost:focus-visible { border-color: var(--cream); background: rgba(242, 232, 213, 0.05); }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--faint);
+  }
+  .chips li::before { content: "◆"; margin-right: 7px; font-size: 8px; color: var(--dim); }
+
+  .hero-art { position: relative; display: flex; justify-content: center; }
+  .hero-art svg { width: min(100%, 330px); height: auto; overflow: visible; }
+  .frame { transform-origin: 160px 160px; animation: spin 46s linear infinite; }
+  .frame-rev { transform-origin: 160px 160px; animation: spin 34s linear infinite reverse; }
+  .core { animation: float 7s ease-in-out infinite; }
+  .halo { animation: halo 7s ease-in-out infinite; }
+  .orbit { transform-origin: 160px 160px; animation: spin 16s linear infinite; }
+
+  .band { padding: 68px 0 8px; }
+
+  .band-head { max-width: 760px; margin-bottom: 34px; }
+  .band h2, .callout h2 {
+    margin: 0 0 12px;
+    font-size: clamp(24px, 3.2vw, 34px);
+    line-height: 1.18;
+    font-weight: 550;
+    letter-spacing: -0.5px;
+    color: var(--cream);
+  }
+  .band p, .callout p { margin: 0; color: var(--dim); font-size: 15px; }
+  .band p code, .callout p code { font-family: var(--mono); font-size: 0.9em; color: var(--cream-2); }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
   }
 
-  .live .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--ok);
-    animation: ping 2s ease-out infinite;
+  .card {
+    position: relative;
+    padding: 24px 22px 22px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(20, 36, 58, 0.44), rgba(9, 14, 22, 0.35));
+    transition: transform 220ms ease, border-color 220ms ease, background 220ms ease;
   }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(242, 232, 213, 0.28);
+    background: linear-gradient(180deg, rgba(24, 42, 67, 0.58), rgba(9, 14, 22, 0.4));
+  }
+  .card .n {
+    display: block;
+    margin-bottom: 26px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--faint);
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--cream);
+  }
+  .card p { margin: 0; font-size: 13.5px; line-height: 1.62; color: var(--dim); }
+  .card p b { color: var(--cream-2); font-weight: 600; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 30px 0 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .stat { padding: 20px 22px 18px; border-left: 1px solid var(--line-soft); }
+  .stat:first-child { border-left: 0; padding-left: 0; }
+  .stat b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--cream);
+  }
+  .stat span {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .callout {
+    margin-top: 62px;
+    padding: 30px 32px;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    background: linear-gradient(90deg, rgba(20, 36, 58, 0.55), rgba(10, 15, 24, 0.3));
+  }
+  .callout h2 { font-size: clamp(22px, 2.8vw, 30px); }
+  .callout p { max-width: 78ch; }
+
+  .severity { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .severity span {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    color: var(--cream-2);
+  }
+  .severity span.high { border-color: rgba(242, 232, 213, 0.4); color: var(--cream); }
 
   .flow {
     display: flex;
     align-items: stretch;
     overflow-x: auto;
-    padding: 6px 2px 22px;
+    padding: 2px 0 24px;
     scrollbar-width: thin;
-    scrollbar-color: var(--edge) transparent;
+    scrollbar-color: var(--line) transparent;
   }
 
   .stage {
@@ -161,76 +337,58 @@
     text-align: left;
     font: inherit;
     color: inherit;
-    background: linear-gradient(180deg, rgba(20, 36, 58, 0.92), rgba(16, 30, 49, 0.92));
-    border: 1px solid var(--edge);
-    border-radius: 12px;
-    padding: 14px 16px 13px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 13px 15px 12px;
     cursor: pointer;
-    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+    transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
   }
-
-  .stage:hover { border-color: var(--dim); transform: translateY(-1px); }
-  .stage:focus-visible { outline: 2px solid var(--bright); outline-offset: 2px; }
-
+  .stage:hover { border-color: rgba(242, 232, 213, 0.24); transform: translateY(-2px); }
+  .stage:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
   .stage[aria-selected="true"] {
-    border-color: var(--bright);
-    background: linear-gradient(180deg, rgba(26, 45, 70, 0.96), rgba(18, 34, 53, 0.96));
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(242, 232, 213, 0.10);
+    border-color: rgba(242, 232, 213, 0.65);
+    background: linear-gradient(180deg, rgba(22, 39, 62, 0.75), rgba(12, 20, 32, 0.6));
+  }
+  .stage[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    bottom: -1px;
+    height: 1px;
+    background: var(--cream);
+    animation: grow 260ms ease-out both;
   }
 
-  .num {
-    display: block;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 1px;
-    color: var(--faint);
-  }
-
+  .num { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 1.2px; color: var(--faint); }
   .label {
     display: block;
-    margin: 3px 0 2px;
+    margin: 4px 0 2px;
     font-family: var(--mono);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 1.6px;
-    color: var(--fg);
+    color: var(--text);
   }
-
-  .stage[aria-selected="true"] .label { color: var(--bright); }
-
+  .stage[aria-selected="true"] .label { color: var(--cream); }
   .file {
     display: block;
     overflow: hidden;
     font-family: var(--mono);
-    font-size: 10px;
-    color: var(--dim);
+    font-size: 9.5px;
+    color: var(--faint);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  .pulse {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--faint);
-  }
-
-  .stage[aria-selected="true"] .pulse {
-    background: var(--ok);
-    animation: ping 1.8s ease-out infinite;
-  }
-
   .link {
     position: relative;
-    flex: 0 0 22px;
+    flex: 0 0 20px;
     align-self: center;
     height: 1px;
-    background: repeating-linear-gradient(90deg, var(--edge) 0 5px, transparent 5px 10px);
+    background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
   }
-
   .link::after {
     content: "";
     position: absolute;
@@ -239,117 +397,145 @@
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: var(--bright);
+    background: var(--accent);
     opacity: 0;
-    animation: flow 2.6s linear infinite;
+    animation: flow 3s linear infinite;
     animation-delay: var(--delay, 0s);
   }
 
   .panel {
-    margin-bottom: 40px;
     overflow: hidden;
-    border: 1px solid var(--edge);
-    border-radius: 14px;
-    background: rgba(16, 30, 49, 0.82);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    transition: border-color 200ms ease;
   }
+  .panel.is-swapping { border-color: rgba(242, 232, 213, 0.26); }
 
   .panel-head {
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 10px 16px;
-    border-bottom: 1px solid var(--edge-soft);
-    background: rgba(11, 21, 36, 0.6);
+    gap: 14px;
+    padding: 9px 15px;
+    border-bottom: 1px solid var(--line-soft);
+    background: rgba(7, 11, 17, 0.5);
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--dim);
   }
-
-  .panel-head .path { color: var(--fg); }
+  .panel-head .path { color: var(--cream-2); }
   .panel-head .lines { margin-left: auto; color: var(--faint); }
 
-  .panel-body { padding: 18px 18px 0; }
-
-  .panel h2 {
+  .panel-body { padding: 20px 20px 0; }
+  .panel h3 {
     margin: 0 0 6px;
     font-family: var(--mono);
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: 0.3px;
-    color: var(--bright);
+    letter-spacing: 0.2px;
+    color: var(--cream);
   }
-
-  .panel p { margin: 0 0 14px; max-width: 78ch; color: var(--dim); font-size: 14px; }
+  .panel p { margin: 0 0 14px; max-width: 78ch; font-size: 13.5px; color: var(--dim); }
 
   .cmd {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     margin: 0 0 16px;
-    padding: 9px 12px;
+    padding: 8px 11px;
     overflow-x: auto;
-    border: 1px solid var(--edge-soft);
-    border-radius: 8px;
-    background: #0b1524;
+    border: 1px solid var(--line-soft);
+    border-radius: 7px;
+    background: rgba(5, 8, 13, 0.7);
     font-family: var(--mono);
-    font-size: 12px;
+    font-size: 11.5px;
   }
-
-  .cmd .prompt { color: var(--ok); }
-  .cmd code { color: var(--fg); white-space: nowrap; }
+  .cmd .prompt { color: var(--accent); }
+  .cmd code { color: var(--text); white-space: nowrap; }
 
   pre {
     margin: 0;
-    padding: 14px 16px;
-    max-height: min(56vh, 620px);
+    padding: 15px 17px;
+    max-height: min(52vh, 560px);
     overflow: auto;
-    border-top: 1px solid var(--edge-soft);
-    background: #0a1422;
+    border-top: 1px solid var(--line-soft);
+    background: rgba(5, 8, 13, 0.78);
     font-family: var(--mono);
-    font-size: 12.5px;
-    line-height: 1.6;
+    font-size: 12px;
+    line-height: 1.62;
     tab-size: 4;
   }
+  pre code { font-family: inherit; white-space: pre; }
 
-  code { font-family: inherit; white-space: pre; }
+  .swap-in { animation: swap 240ms ease-out both; }
 
   .tok-key { color: #f2e8d5; }
-  .tok-str { color: #a9c7a0; }
-  .tok-com { color: #6f8198; font-style: italic; }
-  .tok-num { color: #e8ae72; }
+  .tok-str { color: #b9c6a8; }
+  .tok-com { color: #6f7a89; font-style: italic; }
+  .tok-num { color: #dcc39a; }
   .tok-def { color: #fff6e4; font-weight: 600; }
 
   .ghost {
     appearance: none;
-    border: 1px solid var(--edge);
-    border-radius: 6px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
     background: transparent;
-    color: var(--dim);
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 7px;
+    cursor: pointer;
+    transition: color 140ms ease, border-color 140ms ease;
+  }
+  .ghost:hover, .ghost:focus-visible { border-color: var(--dim); color: var(--cream); }
+  .cmd .ghost { margin-left: auto; }
+
+  .nots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 34px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .nots li {
+    display: flex;
+    gap: 14px;
+    padding: 17px 0 16px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .nots .no {
+    flex: 0 0 auto;
     font-family: var(--mono);
     font-size: 10px;
     letter-spacing: 1px;
-    text-transform: uppercase;
-    padding: 4px 8px;
-    cursor: pointer;
+    color: var(--faint);
+    padding-top: 2px;
   }
-
-  .ghost:hover, .ghost:focus-visible { border-color: var(--dim); color: var(--bright); }
-  .cmd .ghost { margin-left: auto; }
+  .nots b { display: block; font-size: 13.5px; font-weight: 600; color: var(--cream-2); }
+  .nots span { display: block; font-size: 12.5px; color: var(--faint); line-height: 1.5; }
 
   footer {
     display: flex;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     flex-wrap: wrap;
-    padding: 16px 0 26px;
-    border-top: 1px solid var(--edge-soft);
+    margin-top: 72px;
+    padding: 18px 0 30px;
+    border-top: 1px solid var(--line-soft);
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--faint);
   }
+  footer .ok { color: var(--accent); }
+  footer a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  footer a:hover { color: var(--cream); }
 
-  footer .ok { color: var(--ok); }
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity 600ms ease, transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .reveal.in { opacity: 1; transform: none; }
 
   @keyframes flow {
     0% { left: 0; opacity: 0; }
@@ -357,71 +543,193 @@
     88% { opacity: 0.9; }
     100% { left: calc(100% - 5px); opacity: 0; }
   }
-
   @keyframes ping {
-    0% { box-shadow: 0 0 0 0 rgba(127, 200, 160, 0.55); }
-    70% { box-shadow: 0 0 0 8px rgba(127, 200, 160, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(127, 200, 160, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(233, 220, 191, 0.5); }
+    70% { box-shadow: 0 0 0 7px rgba(233, 220, 191, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(233, 220, 191, 0); }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+  @keyframes halo { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.8; } }
+  @keyframes breathe { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes swap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 34px; padding: 56px 0 50px; }
+    .hero-art { order: -1; justify-content: flex-start; }
+    .hero-art svg { width: min(46vw, 240px); }
+    .cards { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat:nth-child(3) { border-left: 0; padding-left: 0; }
+    .nots { grid-template-columns: 1fr; gap: 0; }
   }
 
-  @media (max-width: 760px) {
-    .tag { display: none; }
-    .stage { flex: 0 0 156px; }
-    .link { flex: 0 0 18px; }
+  @media (max-width: 700px) {
+    .tag, nav { display: none; }
+    .lede { font-size: 15px; }
+    .stage { flex: 0 0 148px; }
+    .link { flex: 0 0 16px; }
     .panel-head .lines { display: none; }
-    pre { font-size: 11.5px; max-height: 46vh; }
+    pre { font-size: 11px; max-height: 46vh; }
+    .callout { padding: 24px 22px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
   }
 </style>
 </head>
 <body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
 <header>
   <div class="shell top">
     <div class="brand">
       <span class="mark">&#8988;</span>
       <span class="name">STYX-LAB</span>
-      <span class="tag">interactive pipeline</span>
+      <span class="tag">security headers lab</span>
     </div>
-    <nav>
-      <a href="https://github.com/raxwqx/STYX-LAB">repository</a><span>/</span><a href="https://github.com/raxwqx/STYX-LAB/blob/main/docs/ARCHITECTURE.md">architecture</a><span>/</span><a href="https://github.com/raxwqx/STYX-LAB/issues">issues</a>
+    <nav aria-label="Primary">
+      <a href="#what">what it is</a>
+      <a href="#pipeline">pipeline</a>
+      <a href="#honesty">edges</a>
+      <a href="https://github.com/raxwqx/STYX-LAB">github</a>
     </nav>
   </div>
 </header>
 
-<main class="shell">
-  <section class="lede">
-    <p class="eyebrow">ASSESSMENT PIPELINE</p>
-    <h1>Five stages. One loopback server.<span class="live"><span class="dot"></span>local only</span></h1>
-    <p class="sub">Click a stage to read the code that runs it. Every request below stays on 127.0.0.1; no hostnames are resolved and no external target is contacted.</p>
+<main>
+  <section class="shell hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span>local-first &middot; http security headers</p>
+      <h1>A security headers lab you can <em>read in one afternoon.</em></h1>
+      <p class="lede">STYX-LAB serves one page under three profiles, reads the headers it actually sends, grades every value, and writes the evidence to JSON and Markdown. Every request stays on <code>127.0.0.1</code>.</p>
+      <div class="cta">
+        <a class="btn" href="#pipeline">See the pipeline</a>
+        <a class="btn ghost" href="https://github.com/raxwqx/STYX-LAB">Source on GitHub</a>
+      </div>
+      <ul class="chips">
+        <li>no containers</li>
+        <li>no external targets</li>
+        <li>no hidden checks</li>
+      </ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 320 320" role="presentation">
+        <circle class="halo" cx="160" cy="160" r="118" fill="none" stroke="#f2e8d5" stroke-opacity="0.07" stroke-width="18"/>
+        <g class="frame">
+          <circle cx="160" cy="160" r="126" fill="none" stroke="#f2e8d5" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 9"/>
+        </g>
+        <g class="frame-rev">
+          <circle cx="160" cy="160" r="96" fill="none" stroke="#f2e8d5" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="1 7"/>
+        </g>
+        <g class="core">
+          <path d="M160 62 L248 160 L160 258 L72 160 Z" fill="#14243a" stroke="#f2e8d5" stroke-opacity="0.55" stroke-width="1.2"/>
+          <path d="M160 96 L218 160 L160 224 L102 160 Z" fill="#0b1421" stroke="#f2e8d5" stroke-opacity="0.28" stroke-width="1"/>
+          <path d="M160 128 L190 160 L160 192 L130 160 Z" fill="#f2e8d5" fill-opacity="0.9"/>
+          <path d="M160 62 L248 160" stroke="#f2e8d5" stroke-opacity="0.35" stroke-width="1"/>
+          <path d="M72 160 L160 258" stroke="#f2e8d5" stroke-opacity="0.2" stroke-width="1"/>
+        </g>
+        <g class="orbit">
+          <circle cx="160" cy="34" r="3" fill="#f2e8d5" fill-opacity="0.85"/>
+        </g>
+      </svg>
+    </div>
   </section>
 
-  <section class="flow" id="flow" role="tablist" aria-label="Pipeline stages"></section>
+  <section class="shell band" id="what">
+    <div class="band-head reveal">
+      <p class="eyebrow"><span class="dot"></span>01 / what it is</p>
+      <h2>Three profiles. Nine checks. One honest report.</h2>
+      <p>It is a from-scratch HTTP security headers laboratory: the whole loop &mdash; profile, server, checks, grading, report &mdash; fits in four Python modules you can audit.</p>
+    </div>
 
-  <section class="panel" id="panel" role="tabpanel" aria-live="polite">
-    <div class="panel-head">
-      <span class="path" id="path"></span>
-      <span class="lines" id="lines"></span>
-      <button type="button" class="ghost" id="copy-code">copy code</button>
+    <div class="cards">
+      <article class="card reveal">
+        <span class="n">01</span>
+        <h3>Serve</h3>
+        <p>The same page under three profiles. <b>baseline</b> sends none of the five headers, <b>secure</b> sends training values, and <b>weak</b> sends values that are deliberately wrong.</p>
+      </article>
+      <article class="card reveal">
+        <span class="n">02</span>
+        <h3>Inspect</h3>
+        <p>The report reads the live response over loopback, not the config file. Nine checks compare what the profile declared with what the server actually sent.</p>
+      </article>
+      <article class="card reveal">
+        <span class="n">03</span>
+        <h3>Grade &amp; report</h3>
+        <p>A second pass grades each value. JSON for machines, Markdown for people, both written before the <b>--fail-on</b> gate decides the exit status.</p>
+      </article>
     </div>
-    <div class="panel-body">
-      <h2 id="title"></h2>
-      <p id="blurb"></p>
-      <div class="cmd">
-        <span class="prompt">$</span>
-        <code id="cmd"></code>
-        <button type="button" class="ghost" id="copy-cmd">copy</button>
+
+    <div class="stats reveal">
+      <div class="stat"><b>4</b><span>python modules</span></div>
+      <div class="stat"><b>51</b><span>tests</span></div>
+      <div class="stat"><b>5</b><span>headers</span></div>
+      <div class="stat"><b>0</b><span>external hosts</span></div>
+    </div>
+  </section>
+
+  <section class="shell callout reveal">
+    <p class="eyebrow"><span class="dot"></span>02 / the point</p>
+    <h2>PASS does not mean secure.</h2>
+    <p>The weak profile passes all nine checks &mdash; every header is present &mdash; and still produces eight findings. Presence is not quality; the grader asks whether the declared values are safe. <code>--fail-on medium</code> turns that into exit code 1, and the reports are written anyway.</p>
+    <div class="severity">
+      <span class="high">1 HIGH</span>
+      <span>5 MEDIUM</span>
+      <span>2 LOW</span>
+    </div>
+  </section>
+
+  <section class="shell band" id="pipeline">
+    <div class="band-head reveal">
+      <p class="eyebrow"><span class="dot"></span>03 / the pipeline</p>
+      <h2>Five stages, end to end.</h2>
+      <p>Click a stage to read the code that runs it. Every snippet is pulled from the module with <code>inspect</code>, so the page cannot drift from the code.</p>
+    </div>
+
+    <section class="flow reveal" id="flow" role="tablist" aria-label="Pipeline stages"></section>
+
+    <section class="panel reveal" id="panel" role="tabpanel" aria-live="polite">
+      <div class="panel-head">
+        <span class="path" id="path"></span>
+        <span class="lines" id="lines"></span>
+        <button type="button" class="ghost" id="copy-code">copy code</button>
       </div>
+      <div class="panel-body">
+        <h3 id="title"></h3>
+        <p id="blurb"></p>
+        <div class="cmd">
+          <span class="prompt">$</span>
+          <code id="cmd"></code>
+          <button type="button" class="ghost" id="copy-cmd">copy</button>
+        </div>
+      </div>
+      <pre><code id="code"></code></pre>
+    </section>
+  </section>
+
+  <section class="shell band" id="honesty">
+    <div class="band-head reveal">
+      <p class="eyebrow"><span class="dot"></span>04 / what it is not</p>
+      <h2>The edges, written down.</h2>
+      <p>A tool that hides its limits cannot be trusted in the middle. This is the complete list.</p>
     </div>
-    <pre><code id="code"></code></pre>
+    <ul class="nots reveal">
+      <li><span class="no">01</span><div><b>No external scanning.</b><span>The server binds to 127.0.0.1 and no hostnames are resolved.</span></div></li>
+      <li><span class="no">02</span><div><b>No production audit.</b><span>A PASS describes the lab, not a real application.</span></div></li>
+      <li><span class="no">03</span><div><b>No framework.</b><span>No authentication, TLS, or application logic.</span></div></li>
+      <li><span class="no">04</span><div><b>No safe weak profile.</b><span>It is intentionally vulnerable &mdash; never deploy it.</span></div></li>
+    </ul>
   </section>
 </main>
 
 <footer class="shell">
-  <span><span class="ok">&#9679;</span> loopback only &#183; no external hosts contacted</span>
-  <span>MIT &#183; <a href="https://github.com/raxwqx/STYX-LAB" style="color:inherit">source</a></span>
+  <span><span class="ok">&#9679;</span> loopback only &middot; no external hosts contacted</span>
+  <span>MIT &middot; 51 tests &middot; Python 3.11&ndash;3.13 &middot; <a href="https://github.com/raxwqx/STYX-LAB">source</a></span>
 </footer>
 
 <script id="stage-data" type="application/json">[
@@ -469,6 +777,7 @@
 <script>
   const stages = JSON.parse(document.getElementById("stage-data").textContent);
   const flow = document.getElementById("flow");
+  const panel = document.getElementById("panel");
   const path = document.getElementById("path");
   const lines = document.getElementById("lines");
   const title = document.getElementById("title");
@@ -526,7 +835,7 @@
     if (index > 0) {
       const link = document.createElement("span");
       link.className = "link";
-      link.style.setProperty("--delay", (index * 0.55) + "s");
+      link.style.setProperty("--delay", (index * 0.6) + "s");
       link.setAttribute("aria-hidden", "true");
       flow.appendChild(link);
     }
@@ -540,8 +849,7 @@
     button.innerHTML =
       '<span class="num">' + String(index + 1).padStart(2, "0") + "</span>" +
       '<span class="label">' + stage.name + "</span>" +
-      '<span class="file">' + stage.module.split("/").pop() + "</span>" +
-      '<span class="pulse"></span>';
+      '<span class="file">' + stage.module.split("/").pop() + "</span>";
 
     button.addEventListener("click", () => select(index));
     button.addEventListener("keydown", (event) => {
@@ -570,6 +878,17 @@
     return button;
   });
 
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function swap() {
+    if (reduced) return;
+    code.classList.remove("swap-in");
+    void code.offsetWidth;
+    code.classList.add("swap-in");
+    panel.classList.add("is-swapping");
+    setTimeout(() => panel.classList.remove("is-swapping"), 240);
+  }
+
   function select(index, updateHash = true) {
     const stage = stages[index];
     buttons.forEach((button, i) => {
@@ -581,6 +900,7 @@
     blurb.textContent = stage.blurb;
     cmd.textContent = stage.command;
     code.innerHTML = highlight(stage.code);
+    swap();
     if (updateHash) history.replaceState(null, "", "#" + stage.name.toLowerCase());
   }
 
@@ -614,6 +934,33 @@
     );
     if (index !== -1) select(index, false);
   });
+
+  // Scroll reveal and reading progress. Both stay out of the way when the
+  // visitor prefers reduced motion.
+  const revealables = [...document.querySelectorAll(".reveal")];
+  if (reduced || !("IntersectionObserver" in window)) {
+    revealables.forEach((el) => el.classList.add("in"));
+  } else {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    revealables.forEach((el) => observer.observe(el));
+  }
+
+  const progress = document.getElementById("progress");
+  const paint = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    progress.style.transform = "scaleX(" + ratio + ")";
+  };
+  paint();
+  window.addEventListener("scroll", paint, { passive: true });
+  window.addEventListener("resize", paint);
 </script>
 </body>
 </html>
