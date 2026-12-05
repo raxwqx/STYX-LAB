@@ -76,7 +76,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 20px;
     padding: 20px 0 17px;
     flex-wrap: wrap;
   }
@@ -99,12 +99,14 @@
   .tag {
     font-family: var(--mono);
     font-size: 10px;
-    letter-spacing: 2.4px;
+    letter-spacing: 2.2px;
     text-transform: uppercase;
     color: var(--faint);
     border-left: 1px solid var(--line);
     padding-left: 12px;
   }
+
+  .head-tools { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 
   nav { display: flex; align-items: center; gap: 18px; font-family: var(--mono); font-size: 11px; }
   nav a {
@@ -115,6 +117,32 @@
     transition: color 160ms ease, border-color 160ms ease;
   }
   nav a:hover, nav a:focus-visible { color: var(--cream); border-color: var(--cream); }
+
+  .lang {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-family: var(--mono);
+  }
+  .lang button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--faint);
+    font: inherit;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: color 140ms ease, background 140ms ease;
+  }
+  .lang button:hover { color: var(--cream); }
+  .lang button.on { background: var(--cream); color: #10141c; }
+  .lang button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
 
   main { display: block; }
 
@@ -147,6 +175,13 @@
     padding: 84px 0 72px;
   }
 
+  .hero-copy > * { animation: rise 760ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .hero-copy > :nth-child(1) { animation-delay: 40ms; }
+  .hero-copy > :nth-child(2) { animation-delay: 110ms; }
+  .hero-copy > :nth-child(3) { animation-delay: 180ms; }
+  .hero-copy > :nth-child(4) { animation-delay: 250ms; }
+  .hero-copy > :nth-child(5) { animation-delay: 320ms; }
+
   h1 {
     margin: 0 0 22px;
     font-size: clamp(34px, 5vw, 58px);
@@ -164,6 +199,18 @@
     color: var(--accent);
   }
 
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    h1 em {
+      background: linear-gradient(100deg, #e9dcbf 0%, #fff8e8 38%, #d9c9a3 54%, #e9dcbf 76%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      animation: shimmer 11s linear infinite;
+    }
+  }
+
   .lede { margin: 0 0 28px; max-width: 56ch; font-size: 16px; color: var(--text); }
   .lede code {
     font-family: var(--mono);
@@ -178,9 +225,11 @@
   .cta { display: flex; flex-wrap: wrap; gap: 12px; }
 
   .btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    overflow: hidden;
     padding: 11px 18px;
     border: 1px solid var(--cream);
     border-radius: 7px;
@@ -191,10 +240,20 @@
     letter-spacing: 1.2px;
     text-transform: uppercase;
     text-decoration: none;
-    transition: transform 160ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease;
+    transition: transform 160ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
   }
-  .btn:hover, .btn:focus-visible { transform: translateY(-2px); }
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.4) 50%, transparent 75%);
+    transform: translateX(-140%);
+  }
+  .btn:hover, .btn:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28); }
+  .btn:hover::after, .btn:focus-visible::after { animation: sheen 720ms ease; }
   .btn.ghost { background: transparent; color: var(--cream); border-color: var(--line); }
+  .btn.ghost::after { background: linear-gradient(110deg, transparent 25%, rgba(242, 232, 213, 0.24) 50%, transparent 75%); }
   .btn.ghost:hover, .btn.ghost:focus-visible { border-color: var(--cream); background: rgba(242, 232, 213, 0.05); }
 
   .chips {
@@ -210,13 +269,14 @@
   }
   .chips li::before { content: "◆"; margin-right: 7px; font-size: 8px; color: var(--dim); }
 
-  .hero-art { position: relative; display: flex; justify-content: center; }
+  .hero-art { position: relative; display: flex; justify-content: center; animation: rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 180ms both; }
   .hero-art svg { width: min(100%, 330px); height: auto; overflow: visible; }
   .frame { transform-origin: 160px 160px; animation: spin 46s linear infinite; }
   .frame-rev { transform-origin: 160px 160px; animation: spin 34s linear infinite reverse; }
-  .core { animation: float 7s ease-in-out infinite; }
+  .core { animation: float 7s ease-in-out infinite; filter: drop-shadow(0 0 16px rgba(242, 232, 213, 0.10)); }
   .halo { animation: halo 7s ease-in-out infinite; }
   .orbit { transform-origin: 160px 160px; animation: spin 16s linear infinite; }
+  .orbit-2 { transform-origin: 160px 160px; animation: spin 24s linear infinite reverse; }
 
   .band { padding: 68px 0 8px; }
 
@@ -240,12 +300,24 @@
 
   .card {
     position: relative;
+    overflow: hidden;
     padding: 24px 22px 22px;
     border: 1px solid var(--line);
     border-radius: 12px;
     background: linear-gradient(180deg, rgba(20, 36, 58, 0.44), rgba(9, 14, 22, 0.35));
     transition: transform 220ms ease, border-color 220ms ease, background 220ms ease;
   }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(242, 232, 213, 0.10), transparent 65%);
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+  .card:hover::before { opacity: 1; }
+  .card > * { position: relative; z-index: 1; }
   .card:hover {
     transform: translateY(-4px);
     border-color: rgba(242, 232, 213, 0.28);
@@ -286,6 +358,7 @@
     font-size: 24px;
     font-weight: 500;
     color: var(--cream);
+    font-variant-numeric: tabular-nums;
   }
   .stat span {
     display: block;
@@ -368,7 +441,8 @@
     font-family: var(--mono);
     font-size: 13px;
     font-weight: 700;
-    letter-spacing: 1.6px;
+    letter-spacing: 1.4px;
+    line-height: 1.3;
     color: var(--text);
   }
   .stage[aria-selected="true"] .label { color: var(--cream); }
@@ -554,6 +628,9 @@
   @keyframes breathe { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
   @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   @keyframes swap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes shimmer { to { background-position: -220% 0; } }
+  @keyframes sheen { to { transform: translateX(140%); } }
 
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; gap: 34px; padding: 56px 0 50px; }
@@ -568,7 +645,7 @@
   @media (max-width: 700px) {
     .tag, nav { display: none; }
     .lede { font-size: 15px; }
-    .stage { flex: 0 0 148px; }
+    .stage { flex: 0 0 152px; }
     .link { flex: 0 0 16px; }
     .panel-head .lines { display: none; }
     pre { font-size: 11px; max-height: 46vh; }
@@ -590,31 +667,37 @@
     <div class="brand">
       <span class="mark">&#8988;</span>
       <span class="name">STYX-LAB</span>
-      <span class="tag">security headers lab</span>
+      <span class="tag" data-i18n="brand.tag">security headers lab</span>
     </div>
-    <nav aria-label="Primary">
-      <a href="#what">what it is</a>
-      <a href="#pipeline">pipeline</a>
-      <a href="#honesty">edges</a>
-      <a href="https://github.com/raxwqx/STYX-LAB">github</a>
-    </nav>
+    <div class="head-tools">
+      <nav id="primary-nav" aria-label="Primary">
+        <a href="#what" data-i18n="nav.what">what it is</a>
+        <a href="#pipeline" data-i18n="nav.pipeline">pipeline</a>
+        <a href="#honesty" data-i18n="nav.edges">edges</a>
+        <a href="https://github.com/raxwqx/STYX-LAB" data-i18n="nav.github">github</a>
+      </nav>
+      <div class="lang" id="lang-group" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on" aria-pressed="true">EN</button>
+        <button type="button" data-lang="tr" aria-pressed="false">TR</button>
+      </div>
+    </div>
   </div>
 </header>
 
 <main>
   <section class="shell hero">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="dot"></span>local-first &middot; http security headers</p>
-      <h1>A security headers lab you can <em>read in one afternoon.</em></h1>
-      <p class="lede">STYX-LAB serves one page under three profiles, reads the headers it actually sends, grades every value, and writes the evidence to JSON and Markdown. Every request stays on <code>127.0.0.1</code>.</p>
+      <p class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">local-first &middot; http security headers</span></p>
+      <h1 data-i18n-html="hero.h1">A security headers lab you can <em>read in one afternoon.</em></h1>
+      <p class="lede" data-i18n-html="hero.lede">STYX-LAB serves one page under three profiles, reads the headers it actually sends, grades every value, and writes the evidence to JSON and Markdown. Every request stays on <code>127.0.0.1</code>.</p>
       <div class="cta">
-        <a class="btn" href="#pipeline">See the pipeline</a>
-        <a class="btn ghost" href="https://github.com/raxwqx/STYX-LAB">Source on GitHub</a>
+        <a class="btn" href="#pipeline" data-i18n="hero.cta1">See the pipeline</a>
+        <a class="btn ghost" href="https://github.com/raxwqx/STYX-LAB" data-i18n="hero.cta2">Source on GitHub</a>
       </div>
       <ul class="chips">
-        <li>no containers</li>
-        <li>no external targets</li>
-        <li>no hidden checks</li>
+        <li data-i18n="hero.chip1">no containers</li>
+        <li data-i18n="hero.chip2">no external targets</li>
+        <li data-i18n="hero.chip3">no hidden checks</li>
       </ul>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -636,59 +719,62 @@
         <g class="orbit">
           <circle cx="160" cy="34" r="3" fill="#f2e8d5" fill-opacity="0.85"/>
         </g>
+        <g class="orbit-2">
+          <circle cx="160" cy="292" r="2" fill="#f2e8d5" fill-opacity="0.5"/>
+        </g>
       </svg>
     </div>
   </section>
 
   <section class="shell band" id="what">
     <div class="band-head reveal">
-      <p class="eyebrow"><span class="dot"></span>01 / what it is</p>
-      <h2>Three profiles. Nine checks. One honest report.</h2>
-      <p>It is a from-scratch HTTP security headers laboratory: the whole loop &mdash; profile, server, checks, grading, report &mdash; fits in four Python modules you can audit.</p>
+      <p class="eyebrow"><span class="dot"></span><span data-i18n="what.eyebrow">01 / what it is</span></p>
+      <h2 data-i18n="what.h2">Three profiles. Nine checks. One honest report.</h2>
+      <p data-i18n="what.p">It is a from-scratch HTTP security headers laboratory: the whole loop &mdash; profile, server, checks, grading, report &mdash; fits in four Python modules you can audit.</p>
     </div>
 
     <div class="cards">
       <article class="card reveal">
         <span class="n">01</span>
-        <h3>Serve</h3>
-        <p>The same page under three profiles. <b>baseline</b> sends none of the five headers, <b>secure</b> sends training values, and <b>weak</b> sends values that are deliberately wrong.</p>
+        <h3 data-i18n="card1.t">Serve</h3>
+        <p data-i18n-html="card1.p">The same page under three profiles. <b>baseline</b> sends none of the five headers, <b>secure</b> sends training values, and <b>weak</b> sends values that are deliberately wrong.</p>
       </article>
       <article class="card reveal">
         <span class="n">02</span>
-        <h3>Inspect</h3>
-        <p>The report reads the live response over loopback, not the config file. Nine checks compare what the profile declared with what the server actually sent.</p>
+        <h3 data-i18n="card2.t">Inspect</h3>
+        <p data-i18n="card2.p">The report reads the live response over loopback, not the config file. Nine checks compare what the profile declared with what the server actually sent.</p>
       </article>
       <article class="card reveal">
         <span class="n">03</span>
-        <h3>Grade &amp; report</h3>
-        <p>A second pass grades each value. JSON for machines, Markdown for people, both written before the <b>--fail-on</b> gate decides the exit status.</p>
+        <h3 data-i18n="card3.t">Grade &amp; report</h3>
+        <p data-i18n-html="card3.p">A second pass grades each value. JSON for machines, Markdown for people, both written before the <b>--fail-on</b> gate decides the exit status.</p>
       </article>
     </div>
 
     <div class="stats reveal">
-      <div class="stat"><b>4</b><span>python modules</span></div>
-      <div class="stat"><b>51</b><span>tests</span></div>
-      <div class="stat"><b>5</b><span>headers</span></div>
-      <div class="stat"><b>0</b><span>external hosts</span></div>
+      <div class="stat"><b data-count="4">4</b><span data-i18n="stat1.l">python modules</span></div>
+      <div class="stat"><b data-count="51">51</b><span data-i18n="stat2.l">tests</span></div>
+      <div class="stat"><b data-count="5">5</b><span data-i18n="stat3.l">headers</span></div>
+      <div class="stat"><b data-count="0">0</b><span data-i18n="stat4.l">external hosts</span></div>
     </div>
   </section>
 
   <section class="shell callout reveal">
-    <p class="eyebrow"><span class="dot"></span>02 / the point</p>
-    <h2>PASS does not mean secure.</h2>
-    <p>The weak profile passes all nine checks &mdash; every header is present &mdash; and still produces eight findings. Presence is not quality; the grader asks whether the declared values are safe. <code>--fail-on medium</code> turns that into exit code 1, and the reports are written anyway.</p>
+    <p class="eyebrow"><span class="dot"></span><span data-i18n="point.eyebrow">02 / the point</span></p>
+    <h2 data-i18n="point.h2">PASS does not mean secure.</h2>
+    <p data-i18n-html="point.p">The weak profile passes all nine checks &mdash; every header is present &mdash; and still produces eight findings. Presence is not quality; the grader asks whether the declared values are safe. <code>--fail-on medium</code> turns that into exit code 1, and the reports are written anyway.</p>
     <div class="severity">
-      <span class="high">1 HIGH</span>
-      <span>5 MEDIUM</span>
-      <span>2 LOW</span>
+      <span class="high" data-i18n="sev.high">1 HIGH</span>
+      <span data-i18n="sev.med">5 MEDIUM</span>
+      <span data-i18n="sev.low">2 LOW</span>
     </div>
   </section>
 
   <section class="shell band" id="pipeline">
     <div class="band-head reveal">
-      <p class="eyebrow"><span class="dot"></span>03 / the pipeline</p>
-      <h2>Five stages, end to end.</h2>
-      <p>Click a stage to read the code that runs it. Every snippet is pulled from the module with <code>inspect</code>, so the page cannot drift from the code.</p>
+      <p class="eyebrow"><span class="dot"></span><span data-i18n="pipe.eyebrow">03 / the pipeline</span></p>
+      <h2 data-i18n="pipe.h2">Five stages, end to end.</h2>
+      <p data-i18n-html="pipe.p">Click a stage to read the code that runs it. Every snippet is pulled from the module with <code>inspect</code>, so the page cannot drift from the code.</p>
     </div>
 
     <section class="flow reveal" id="flow" role="tablist" aria-label="Pipeline stages"></section>
@@ -697,7 +783,7 @@
       <div class="panel-head">
         <span class="path" id="path"></span>
         <span class="lines" id="lines"></span>
-        <button type="button" class="ghost" id="copy-code">copy code</button>
+        <button type="button" class="ghost" id="copy-code" data-i18n="copy.code">copy code</button>
       </div>
       <div class="panel-body">
         <h3 id="title"></h3>
@@ -705,7 +791,7 @@
         <div class="cmd">
           <span class="prompt">$</span>
           <code id="cmd"></code>
-          <button type="button" class="ghost" id="copy-cmd">copy</button>
+          <button type="button" class="ghost" id="copy-cmd" data-i18n="copy.cmd">copy</button>
         </div>
       </div>
       <pre><code id="code"></code></pre>
@@ -714,67 +800,154 @@
 
   <section class="shell band" id="honesty">
     <div class="band-head reveal">
-      <p class="eyebrow"><span class="dot"></span>04 / what it is not</p>
-      <h2>The edges, written down.</h2>
-      <p>A tool that hides its limits cannot be trusted in the middle. This is the complete list.</p>
+      <p class="eyebrow"><span class="dot"></span><span data-i18n="edges.eyebrow">04 / what it is not</span></p>
+      <h2 data-i18n="edges.h2">The edges, written down.</h2>
+      <p data-i18n="edges.p">A tool that hides its limits cannot be trusted in the middle. This is the complete list.</p>
     </div>
     <ul class="nots reveal">
-      <li><span class="no">01</span><div><b>No external scanning.</b><span>The server binds to 127.0.0.1 and no hostnames are resolved.</span></div></li>
-      <li><span class="no">02</span><div><b>No production audit.</b><span>A PASS describes the lab, not a real application.</span></div></li>
-      <li><span class="no">03</span><div><b>No framework.</b><span>No authentication, TLS, or application logic.</span></div></li>
-      <li><span class="no">04</span><div><b>No safe weak profile.</b><span>It is intentionally vulnerable &mdash; never deploy it.</span></div></li>
+      <li><span class="no">01</span><div><b data-i18n="edge1.b">No external scanning.</b><span data-i18n="edge1.s">The server binds to 127.0.0.1 and no hostnames are resolved.</span></div></li>
+      <li><span class="no">02</span><div><b data-i18n="edge2.b">No production audit.</b><span data-i18n="edge2.s">A PASS describes the lab, not a real application.</span></div></li>
+      <li><span class="no">03</span><div><b data-i18n="edge3.b">No framework.</b><span data-i18n="edge3.s">No authentication, TLS, or application logic.</span></div></li>
+      <li><span class="no">04</span><div><b data-i18n="edge4.b">No safe weak profile.</b><span data-i18n="edge4.s">It is intentionally vulnerable &mdash; never deploy it.</span></div></li>
     </ul>
   </section>
 </main>
 
 <footer class="shell">
-  <span><span class="ok">&#9679;</span> loopback only &middot; no external hosts contacted</span>
-  <span>MIT &middot; 51 tests &middot; Python 3.11&ndash;3.13 &middot; <a href="https://github.com/raxwqx/STYX-LAB">source</a></span>
+  <span><span class="ok">&#9679;</span> <span data-i18n="foot.left">loopback only &middot; no external hosts contacted</span></span>
+  <span data-i18n-html="foot.right">MIT &middot; 51 tests &middot; Python 3.11&ndash;3.13 &middot; <a href="https://github.com/raxwqx/STYX-LAB">source</a></span>
 </footer>
 
 <script id="stage-data" type="application/json">[
   {
     "name": "PROFILE",
+    "name_tr": "PROFİL",
     "module": "lab/web/security_headers_lab.py",
     "title": "Three profiles, one mapping",
+    "title_tr": "Üç profil, tek eşleme",
     "blurb": "A profile is a dictionary, not a mode switch. The baseline profile sends none of the five headers, secure sends the training values, and weak sends five values that are deliberately wrong. The server reads whichever mapping it was started with.",
+    "blurb_tr": "Profil bir mod anahtarı değil, bir sözlüktür. baseline beş başlığın hiçbirini göndermez, secure eğitim değerlerini gönderir, weak ise bilerek yanlış beş değer gönderir. Sunucu hangi eşlemeyle başlatıldıysa onu okur.",
     "command": "python3 lab/web/security_headers_lab.py --profile secure --port 8766",
     "code": "SECURITY_HEADERS = {\n    \"Content-Security-Policy\": (\n        \"default-src 'self'; object-src 'none'; \"\n        \"base-uri 'self'; frame-ancestors 'none'\"\n    ),\n    \"X-Content-Type-Options\": \"nosniff\",\n    \"Referrer-Policy\": \"strict-origin-when-cross-origin\",\n    \"Permissions-Policy\": \"camera=(), microphone=(), geolocation=()\",\n    \"X-Frame-Options\": \"DENY\",\n}\n\n\n# Deliberately weak values for teaching detection. All five headers are\n# present, so the configuration looks complete at a glance while still\n# allowing wildcard sources, inline script, and unsafe referrer leakage.\nWEAK_HEADERS = {\n    \"Content-Security-Policy\": (\n        \"default-src * 'unsafe-inline' 'unsafe-eval'; object-src *\"\n    ),\n    \"X-Content-Type-Options\": \"sniff\",\n    \"Referrer-Policy\": \"unsafe-url\",\n    \"Permissions-Policy\": \"camera=*, microphone=*, geolocation=*\",\n    \"X-Frame-Options\": \"ALLOWALL\",\n}\n\n\nPROFILE_HEADERS = {\n    \"baseline\": {},\n    \"secure\": SECURITY_HEADERS,\n    \"weak\": WEAK_HEADERS,\n}"
   },
   {
     "name": "SERVE",
+    "name_tr": "SUN",
     "module": "lab/web/security_headers_lab.py",
     "title": "Loopback only, header by header",
+    "title_tr": "Yalnızca loopback, başlık başlık",
     "blurb": "The handler binds to 127.0.0.1 and writes the selected mapping into every response. Cache-Control: no-store is added so a cached header can never be mistaken for a fresh one.",
+    "blurb_tr": "İşleyici 127.0.0.1'e bağlanır ve seçilen eşlemeyi her yanıta yazar. Cache-Control: no-store eklenir; böylece önbelleğe alınmış bir başlık taze sanılamaz.",
     "command": "python3 lab/web/security_headers_lab.py --profile weak --port 8767",
     "code": "def _send(self, status, content_type, payload):\n    body = payload if isinstance(payload, bytes) else payload.encode(\"utf-8\")\n    self.send_response(status)\n    self.send_header(\"Content-Type\", content_type)\n    self.send_header(\"Content-Length\", str(len(body)))\n    self.send_header(\"Cache-Control\", \"no-store\")\n    for name, value in PROFILE_HEADERS[self.profile].items():\n        self.send_header(name, value)\n    self.end_headers()\n    if self.command != \"HEAD\":\n        self.wfile.write(body)\n\n\ndef create_server(profile=\"secure\", port=DEFAULT_PORT):\n    \"\"\"Create a server bound only to 127.0.0.1.\n\n    Port 0 is accepted for tests to ask the OS for an ephemeral port.\n    \"\"\"\n    if profile not in PROFILES:\n        raise ValueError(\n            \"Profile must be one of: \" + \", \".join(PROFILES) + \".\"\n        )\n    if type(port) is not int or not 0 <= port <= 65535:\n        raise ValueError(\"Port must be an integer between 0 and 65535.\")\n\n    handler = type(\n        f\"{profile.title()}SecurityHeadersHandler\",\n        (SecurityHeadersHandler,),\n        {\"profile\": profile},\n    )\n    return LabHTTPServer((HOST, port), handler)"
   },
   {
     "name": "INSPECT",
+    "name_tr": "İNCELE",
     "module": "lab/report.py",
     "title": "Read the response, not the config",
+    "title_tr": "Yapılandırmayı değil yanıtı oku",
     "blurb": "The report asks the running server for /api/headers and /health, then compares what came back with what the profile declares. No hostnames are resolved: the base URL is built from 127.0.0.1 and the port you passed.",
+    "blurb_tr": "Rapor çalışan sunucudan /api/headers ve /health ister, sonra dönen değeri profilin bildirdiğiyle karşılaştırır. Hiçbir ana bilgisayar adı çözülmez: temel URL 127.0.0.1 ve verdiğiniz porttan kurulur.",
     "command": "python3 -m lab.report --port 8766",
     "code": "def _get_json(url, timeout=2):\n    with urlopen(url, timeout=timeout) as response:\n        raw = response.read(MAX_RESPONSE_BYTES + 1)\n        if len(raw) > MAX_RESPONSE_BYTES:\n            raise ValueError(\"response body exceeds the size limit\")\n        return (\n            response.status,\n            json.loads(raw.decode(\"utf-8\")),\n            response.headers,\n        )\n\n\ndef assess(port=8766, timeout=2):\n    \"\"\"Assess one explicitly selected loopback STYX-LAB port only.\"\"\"\n    if type(port) is not int or not 1 <= port <= 65535:\n        raise ValueError(\"Port must be an integer from 1 to 65535.\")\n    _validate_timeout(timeout)\n    base = f\"http://{HOST}:{port}\"\n    report = {\n        \"schema_version\": 2,\n        \"tool\": \"STYX-LAB\",\n        \"version\": VERSION,\n        \"created_at\": datetime.now(timezone.utc).isoformat(),\n        \"target\": base,\n        \"scope\": \"IPv4 loopback only; no external hosts contacted\",\n        \"checks\": [],\n        \"findings\": [],\n        \"finding_summary\": summarize([]),\n    }\n\n    try:\n        status, metadata, headers = _get_json(base + \"/api/headers\", timeout)\n        health_status, health, _ = _get_json(base + \"/health\", timeout)\n    except (OSError, ValueError, HTTPException) as exc:\n        # URLError/HTTPError are OSError; JSONDecodeError is ValueError;\n        # malformed HTTP framing raises http.client.HTTPException.\n        report[\"status\"] = \"unavailable\"\n        report[\"error\"] = f\"Could not obtain a valid local STYX-LAB response: {exc}\"\n        report[\"checks\"].append({\n            \"id\": \"endpoint-reachable\",\n            \"status\": \"fail\",\n            \"detail\": \"Local endpoint did not return the expected response.\",\n        })\n        return report\n\n    if not isinstance(health, dict) or not isinstance(metadata, dict):\n        report[\"status\"] = \"unavailable\"\n        report[\"error\"] = \"A local STYX-LAB endpoint returned JSON that was not an object.\"\n        report[\"checks\"].append({\n            \"id\": \"response-schema\",\n            \"status\": \"fail\",\n            \"detail\": \"The health and header metadata responses must be JSON objects.\",\n        })\n        return report\n\n    profile = health.get(\"profile\")\n    report[\"profile\"] = profile\n    report[\"checks\"].append({\n        \"id\": \"endpoint-reachable\",\n        \"status\": \"pass\" if status == 200 and health_status == 200 else \"fail\",\n        \"detail\": f\"/api/headers HTTP {status}; /health HTTP {health_status}\",\n    })\n    report[\"checks\"].append({\n        \"id\": \"health-profile\",\n        \"status\": \"pass\" if health.get(\"status\") == \"ok\" and profile in PROFILES else \"fail\",\n        \"detail\": f\"Health status={health.get('status')!r}; profile={profile!r}\",\n    })\n\n    expected_headers = PROFILE_HEADERS.get(profile, {})\n    metadata_profile_ok = metadata.get(\"profile\") == profile\n    report[\"checks\"].append({\n        \"id\": \"header-metadata-profile\",\n        \"status\": \"pass\" if metadata_profile_ok else \"fail\",\n        \"detail\": f\"Metadata profile={metadata.get('profile')!r}; health profile={profile!r}\",\n    })\n    metadata_headers_ok = metadata.get(\"headers\") == expected_headers\n    report[\"checks\"].append({\n        \"id\": \"header-metadata-values\",\n        \"status\": \"pass\" if metadata_headers_ok else \"fail\",\n        \"detail\": (\n            \"Header metadata matches the declared profile.\"\n            if metadata_headers_ok\n            else \"Header metadata does not match the declared profile.\"\n        ),\n    })\n\n    for name in SECURITY_HEADERS:\n        expected = expected_headers.get(name)\n        observed = headers.get(name)\n        passed = observed == expected\n        if expected is None:\n            detail = f\"Observed {observed!r}; expected header absent\"\n        else:\n            detail = f\"Observed {observed!r}; expected {expected!r}\"\n        report[\"checks\"].append({\n            \"id\": \"header:\" + name.lower(),\n            \"status\": \"pass\" if passed else \"fail\",\n            \"detail\": detail,\n        })\n\n    # Graded analysis of the values actually sent by the endpoint. This\n    # complements the exact-match checks: a header may match the profile and\n    # still be weak by design, which is exactly what the weak profile teaches.\n    report[\"findings\"] = analyze(headers)\n    report[\"finding_summary\"] = summarize(report[\"findings\"])\n\n    failures = sum(check[\"status\"] != \"pass\" for check in report[\"checks\"])\n    report[\"summary\"] = {\n        \"total\": len(report[\"checks\"]),\n        \"passed\": len(report[\"checks\"]) - failures,\n        \"failed\": failures,\n    }\n    report[\"status\"] = \"pass\" if failures == 0 else \"fail\"\n    report[\"interpretation\"] = INTERPRETATIONS.get(\n        profile,\n        \"PASS means the listed checks matched the observed local configuration. \"\n        \"It is not a full application security audit.\",\n    )\n    return report"
   },
   {
     "name": "ASSESS",
+    "name_tr": "DEĞERLENDİR",
     "module": "lab/headers.py",
     "title": "Nine checks, then the grader",
+    "title_tr": "Dokuz kontrol, sonra derecelendirici",
     "blurb": "Exact-match checks ask whether the lab behaved as declared. The grader asks a different question: are the declared values safe? That second pass is where a PASS run can still produce eight findings.",
+    "blurb_tr": "Tam eşleşme kontrolleri laboratuvarın tanımlı gibi davranıp davranmadığını sorar. Derecelendirici başka bir soru sorar: bildirilen değerler güvenli mi? İkinci geçiş, PASS bir koşunun yine de sekiz bulgu üretmesinin nedenidir.",
     "command": "python3 -m lab.report --port 8767 --fail-on medium",
     "code": "def analyze(headers):\n    \"\"\"Return severity-ranked findings for the five training headers.\"\"\"\n    findings = []\n\n    # ---------------------------------------------------------------\n    # Content-Security-Policy\n    # ---------------------------------------------------------------\n    csp = _value(headers, CSP_HEADER)\n    if csp is None:\n        findings.append(\n            _finding(\n                \"csp-missing\",\n                \"MEDIUM\",\n                CSP_HEADER,\n                \"Content-Security-Policy is missing\",\n                \"Define a restrictive Content-Security-Policy for the application.\",\n            )\n        )\n    else:\n        findings.extend(_csp_findings(csp))\n\n    # ---------------------------------------------------------------\n    # X-Content-Type-Options\n    # ---------------------------------------------------------------\n    content_type_options = _value(headers, \"X-Content-Type-Options\")\n    if content_type_options is None:\n        findings.append(\n            _finding(\n                \"x-content-type-options-missing\",\n                \"LOW\",\n                \"X-Content-Type-Options\",\n                \"X-Content-Type-Options is missing\",\n                \"Send X-Content-Type-Options: nosniff.\",\n            )\n        )\n    elif content_type_options.lower() != \"nosniff\":\n        findings.append(\n            _finding(\n                \"x-content-type-options-value\",\n                \"LOW\",\n                \"X-Content-Type-Options\",\n                f\"X-Content-Type-Options is {content_type_options!r}, not 'nosniff'\",\n                \"Set X-Content-Type-Options to exactly nosniff.\",\n            )\n        )\n\n    # ---------------------------------------------------------------\n    # X-Frame-Options\n    # ---------------------------------------------------------------\n    frame_options = _value(headers, \"X-Frame-Options\")\n    if frame_options is None:\n        findings.append(\n            _finding(\n                \"x-frame-options-missing\",\n                \"LOW\",\n                \"X-Frame-Options\",\n                \"X-Frame-Options is missing\",\n                \"Send X-Frame-Options: DENY or SAMEORIGIN, or enforce frame-ancestors in CSP.\",\n            )\n        )\n    else:\n        normalized = frame_options.lower()\n        if normalized not in (\"deny\", \"sameorigin\"):\n            if normalized.startswith(\"allow-from\"):\n                findings.append(\n                    _finding(\n                        \"x-frame-options-deprecated\",\n                        \"INFO\",\n                        \"X-Frame-Options\",\n                        \"X-Frame-Options uses the obsolete ALLOW-FROM form\",\n                        \"Use CSP frame-ancestors instead of ALLOW-FROM.\",\n                    )\n                )\n            else:\n                findings.append(\n                    _finding(\n                        \"x-frame-options-value\",\n                        \"MEDIUM\",\n                        \"X-Frame-Options\",\n                        f\"X-Frame-Options has an invalid value: {frame_options!r}\",\n                        \"Use DENY or SAMEORIGIN; invalid values are ignored by browsers.\",\n                    )\n                )\n\n    # ---------------------------------------------------------------\n    # Referrer-Policy\n    # ---------------------------------------------------------------\n    referrer_policy = _value(headers, \"Referrer-Policy\")\n    if referrer_policy is None:\n        findings.append(\n            _finding(\n                \"referrer-policy-missing\",\n                \"LOW\",\n                \"Referrer-Policy\",\n                \"Referrer-Policy is missing\",\n                \"Send Referrer-Policy: strict-origin-when-cross-origin or stricter.\",\n            )\n        )\n    else:\n        policies = [\n            token.strip().lower()\n            for token in referrer_policy.split(\",\")\n            if token.strip()\n        ]\n        if \"unsafe-url\" in policies:\n            findings.append(\n                _finding(\n                    \"referrer-policy-unsafe-url\",\n                    \"MEDIUM\",\n                    \"Referrer-Policy\",\n                    \"Referrer-Policy uses unsafe-url and leaks full URLs\",\n                    \"Use strict-origin-when-cross-origin, same-origin, or no-referrer.\",\n                )\n            )\n        elif \"no-referrer-when-downgrade\" in policies:\n            findings.append(\n                _finding(\n                    \"referrer-policy-weak\",\n                    \"LOW\",\n                    \"Referrer-Policy\",\n                    \"Referrer-Policy uses the legacy no-referrer-when-downgrade value\",\n                    \"Prefer strict-origin-when-cross-origin or a stricter policy.\",\n                )\n            )\n        elif not any(policy in KNOWN_REFERRER_POLICIES for policy in policies):\n            findings.append(\n                _finding(\n                    \"referrer-policy-unrecognized\",\n                    \"LOW\",\n                    \"Referrer-Policy\",\n                    f\"Referrer-Policy has an unrecognized value: {referrer_policy!r}\",\n                    \"Use a standard Referrer-Policy value.\",\n                )\n            )\n\n    # ---------------------------------------------------------------\n    # Permissions-Policy\n    # ---------------------------------------------------------------\n    permissions_policy = _value(headers, \"Permissions-Policy\")\n    if permissions_policy is None:\n        findings.append(\n            _finding(\n                \"permissions-policy-missing\",\n                \"LOW\",\n                \"Permissions-Policy\",\n                \"Permissions-Policy is missing\",\n                \"Disable unused browser features explicitly, for example camera=(), microphone=().\",\n            )\n        )\n    elif \"*\" in permissions_policy:\n        findings.append(\n            _finding(\n                \"permissions-policy-wildcard\",\n                \"MEDIUM\",\n                \"Permissions-Policy\",\n                \"Permissions-Policy grants features to every origin (*)\",\n                \"Replace wildcard allowlists with explicit origins or empty allowlists.\",\n            )\n        )\n\n    return findings"
   },
   {
     "name": "REPORT",
+    "name_tr": "RAPOR",
     "module": "lab/report.py",
     "title": "Evidence you can archive",
+    "title_tr": "Arşivleyebileceğiniz kanıt",
     "blurb": "The same report is written twice: JSON for machines, Markdown for people. Both are written before the --fail-on gate decides the exit status, so a failed run still leaves evidence behind.",
+    "blurb_tr": "Aynı rapor iki kez yazılır: makineler için JSON, insanlar için Markdown. İkisi de --fail-on kapısı çıkış koduna karar vermeden önce yazılır; başarısız koşu bile kanıt bırakır.",
     "command": "cat reports/latest-assessment.md",
     "code": "def to_markdown(report):\n    lines = [\n        \"# STYX-LAB Local Security Assessment\",\n        \"\",\n        f\"- **Result:** `{report.get('status', 'unknown').upper()}`\",\n        f\"- **Version:** `{report.get('version', VERSION)}`\",\n        f\"- **Created (UTC):** `{report.get('created_at', 'unknown')}`\",\n        f\"- **Target:** `{report.get('target', 'unknown')}`\",\n        f\"- **Profile:** `{report.get('profile', 'unavailable')}`\",\n        f\"- **Scope:** {report.get('scope', 'local only')}\",\n        f\"- **Interpretation:** {report.get('interpretation', 'This report covers only the listed checks.')}\",\n        \"\",\n        \"## Checks\",\n        \"\",\n        \"| Check | Result | Evidence |\",\n        \"|---|---|---|\",\n    ]\n    for check in report.get(\"checks\", []):\n        detail = str(check.get(\"detail\", \"\")).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n        lines.append(f\"| `{check.get('id', 'unknown')}` | **{check.get('status', 'unknown').upper()}** | {detail} |\")\n\n    findings = report.get(\"findings\") or []\n    lines.extend([\"\", \"## Header Findings\", \"\"])\n    if findings:\n        lines.extend([\n            \"| Severity | Header | Finding | Remediation |\",\n            \"|---|---|---|---|\",\n        ])\n        for finding in findings:\n            severity = str(finding.get(\"severity\", \"INFO\")).upper()\n            header = str(finding.get(\"header\", \"\")).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n            message = str(finding.get(\"message\", \"\")).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n            remediation = str(finding.get(\"remediation\", \"\")).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n            lines.append(f\"| **{severity}** | {header} | {message} | {remediation} |\")\n    else:\n        lines.append(\"No header quality findings were produced.\")\n\n    if report.get(\"summary\"):\n        summary = report[\"summary\"]\n        lines.extend([\n            \"\",\n            \"## Summary\",\n            \"\",\n            f\"- Total checks: {summary['total']}\",\n            f\"- Passed: {summary['passed']}\",\n            f\"- Failed: {summary['failed']}\",\n        ])\n    if report.get(\"finding_summary\"):\n        finding_summary = report[\"finding_summary\"]\n        lines.extend([\n            f\"- Header findings: {finding_summary.get('total', 0)}\",\n            \"- By severity: \"\n            + \", \".join(\n                f\"{severity} {finding_summary.get(severity, 0)}\"\n                for severity in (\"CRITICAL\", \"HIGH\", \"MEDIUM\", \"LOW\", \"INFO\")\n            ),\n        ])\n    if report.get(\"fail_on\"):\n        lines.append(f\"- Fail-on threshold: `{report['fail_on']}`\")\n    if report.get(\"error\"):\n        lines.extend([\"\", \"## Error\", \"\", report[\"error\"]])\n    lines.extend([\n        \"\",\n        \"> This report is a local training check, not a full security audit.\",\n        \"> Review the application, test environment, and policies before making deployment decisions.\",\n        \"\",\n    ])\n    return \"\\n\".join(lines)\n\n\ndef write_reports(report, output_dir=Path(\"reports\")):\n    output_dir = Path(output_dir)\n    output_dir.mkdir(parents=True, exist_ok=True)\n    json_path = output_dir / \"latest-assessment.json\"\n    md_path = output_dir / \"latest-assessment.md\"\n    json_path.write_text(json.dumps(report, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n    md_path.write_text(to_markdown(report), encoding=\"utf-8\")\n    return json_path, md_path"
   }
 ]</script>
 <script>
+  const TR = {
+    "nav.what": "nedir",
+    "nav.pipeline": "akış",
+    "nav.edges": "sınırlar",
+    "nav.github": "github",
+    "brand.tag": "güvenlik başlıkları labı",
+
+    "hero.eyebrow": "yerel odaklı · http güvenlik başlıkları",
+    "hero.h1": "Bir öğleden sonrada <em>okuyabileceğiniz</em> bir güvenlik başlıkları laboratuvarı.",
+    "hero.lede": "STYX-LAB aynı sayfayı üç profilde sunar, gerçekten gönderdiği başlıkları okur, her değeri derecelendirir ve kanıtı JSON ile Markdown olarak yazar. Her istek <code>127.0.0.1</code> üzerinde kalır.",
+    "hero.cta1": "Akışı gör",
+    "hero.cta2": "GitHub'da kaynak",
+    "hero.chip1": "container yok",
+    "hero.chip2": "dış hedef yok",
+    "hero.chip3": "gizli kontrol yok",
+
+    "what.eyebrow": "01 / nedir",
+    "what.h2": "Üç profil. Dokuz kontrol. Tek dürüst rapor.",
+    "what.p": "Sıfırdan yazılmış bir HTTP güvenlik başlıkları laboratuvarı: profil, sunucu, kontroller, derecelendirme ve rapor — tüm döngü denetleyebileceğiniz dört Python modülüne sığar.",
+    "card1.t": "Sun",
+    "card1.p": "Aynı sayfa üç profilde. <b>baseline</b> beş başlığın hiçbirini göndermez, <b>secure</b> eğitim değerlerini gönderir, <b>weak</b> ise bilerek yanlış değerler gönderir.",
+    "card2.t": "İncele",
+    "card2.p": "Rapor, yapılandırma dosyasını değil loopback üzerindeki canlı yanıtı okur. Dokuz kontrol, profilin bildirdiği değerle sunucunun gerçekten gönderdiğini karşılaştırır.",
+    "card3.t": "Derecelendir ve raporla",
+    "card3.p": "İkinci geçiş her değeri derecelendirir. Makineler için JSON, insanlar için Markdown; ikisi de <b>--fail-on</b> kapısı çıkış koduna karar vermeden önce yazılır.",
+    "stat1.l": "python modülü",
+    "stat2.l": "test",
+    "stat3.l": "başlık",
+    "stat4.l": "dış host",
+
+    "point.eyebrow": "02 / asıl nokta",
+    "point.h2": "PASS güvenli demek değildir.",
+    "point.p": "<code>weak</code> profili dokuz kontrolün hepsinden geçer — her başlık mevcuttur — ve yine de sekiz bulgu üretir. Varlık, kalite değildir; derecelendirici bildirilen değerlerin güvenli olup olmadığını sorar. <code>--fail-on medium</code> bunu çıkış kodu 1'e çevirir ve raporlar yine de yazılır.",
+    "sev.high": "1 YÜKSEK",
+    "sev.med": "5 ORTA",
+    "sev.low": "2 DÜŞÜK",
+
+    "pipe.eyebrow": "03 / akış",
+    "pipe.h2": "Beş aşama, baştan sona.",
+    "pipe.p": "Kodu okumak için bir aşamaya tıklayın. Her parça modülden <code>inspect</code> ile çekilir; sayfa koddan kopamaz.",
+    "copy.code": "kodu kopyala",
+    "copy.cmd": "kopyala",
+    "copy.copied": "kopyalandı",
+
+    "edges.eyebrow": "04 / ne değildir",
+    "edges.h2": "Sınırlar, yazıya dökülmüş.",
+    "edges.p": "Sınırlarını saklayan bir araca ortasında güvenilmez. Bu, tam liste.",
+    "edge1.b": "Dış tarama yok.",
+    "edge1.s": "Sunucu 127.0.0.1'e bağlanır ve hiçbir ana bilgisayar adı çözülmez.",
+    "edge2.b": "Üretim denetimi yok.",
+    "edge2.s": "PASS laboratuvarı anlatır, gerçek bir uygulamayı değil.",
+    "edge3.b": "Çatı yok.",
+    "edge3.s": "Kimlik doğrulama, TLS veya uygulama mantığı yok.",
+    "edge4.b": "Güvenli weak profili yok.",
+    "edge4.s": "Bilerek güvensizdir — asla dağıtmayın.",
+
+    "foot.left": "yalnızca loopback · dış host ile iletişim yok",
+    "foot.right": "MIT · 51 test · Python 3.11–3.13 · <a href=\"https://github.com/raxwqx/STYX-LAB\">kaynak</a>"
+  };
+
+  const TITLES = {
+    en: [
+      "STYX-LAB — local-first HTTP security headers lab",
+      "STYX-LAB serves one page under three profiles, reads the headers it actually sends, grades every value, and writes JSON and Markdown evidence. Loopback only."
+    ],
+    tr: [
+      "STYX-LAB — yerel odaklı HTTP güvenlik başlıkları laboratuvarı",
+      "STYX-LAB aynı sayfayı üç profilde sunar, gerçekten gönderdiği başlıkları okur, her değeri derecelendirir ve kanıtı JSON ile Markdown olarak yazar. Her istek 127.0.0.1 üzerinde kalır."
+    ]
+  };
+
+  const COPY_EN = { "copy.code": "copy code", "copy.cmd": "copy", "copy.copied": "copied" };
   const stages = JSON.parse(document.getElementById("stage-data").textContent);
   const flow = document.getElementById("flow");
   const panel = document.getElementById("panel");
@@ -784,6 +957,22 @@
   const blurb = document.getElementById("blurb");
   const cmd = document.getElementById("cmd");
   const code = document.getElementById("code");
+  const metaDesc = document.querySelector('meta[name="description"]');
+  const langGroup = document.getElementById("lang-group");
+  const primaryNav = document.getElementById("primary-nav");
+  const langButtons = [...document.querySelectorAll(".lang button")];
+  const copyCodeBtn = document.getElementById("copy-code");
+  const copyCmdBtn = document.getElementById("copy-cmd");
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const originals = new Map();
+  document.querySelectorAll("[data-i18n], [data-i18n-html]").forEach((el) => {
+    originals.set(el, el.hasAttribute("data-i18n-html") ? el.innerHTML : el.textContent);
+  });
+
+  let lang = "en";
+  let currentIndex = 0;
 
   const KEYWORDS = new Set([
     "def", "class", "return", "if", "elif", "else", "for", "while", "in",
@@ -831,6 +1020,11 @@
     return out + escapeHtml(source.slice(last));
   }
 
+  const displayName = (stage) => lang === "tr" && stage.name_tr ? stage.name_tr : stage.name;
+  const displayTitle = (stage) => lang === "tr" && stage.title_tr ? stage.title_tr : stage.title;
+  const displayBlurb = (stage) => lang === "tr" && stage.blurb_tr ? stage.blurb_tr : stage.blurb;
+  const copyLabel = (key) => lang === "tr" && TR[key] != null ? TR[key] : COPY_EN[key];
+
   const buttons = stages.map((stage, index) => {
     if (index > 0) {
       const link = document.createElement("span");
@@ -848,7 +1042,7 @@
     button.setAttribute("aria-controls", "panel");
     button.innerHTML =
       '<span class="num">' + String(index + 1).padStart(2, "0") + "</span>" +
-      '<span class="label">' + stage.name + "</span>" +
+      '<span class="label">' + displayName(stage) + "</span>" +
       '<span class="file">' + stage.module.split("/").pop() + "</span>";
 
     button.addEventListener("click", () => select(index));
@@ -878,8 +1072,6 @@
     return button;
   });
 
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   function swap() {
     if (reduced) return;
     code.classList.remove("swap-in");
@@ -890,43 +1082,83 @@
   }
 
   function select(index, updateHash = true) {
+    currentIndex = index;
     const stage = stages[index];
     buttons.forEach((button, i) => {
       button.setAttribute("aria-selected", i === index ? "true" : "false");
     });
     path.textContent = stage.module;
-    lines.textContent = stage.code.trimEnd().split("\n").length + " lines";
-    title.textContent = stage.title;
-    blurb.textContent = stage.blurb;
+    lines.textContent = stage.code.trimEnd().split("\n").length + (lang === "tr" ? " satır" : " lines");
+    title.textContent = displayTitle(stage);
+    blurb.textContent = displayBlurb(stage);
     cmd.textContent = stage.command;
     code.innerHTML = highlight(stage.code);
     swap();
     if (updateHash) history.replaceState(null, "", "#" + stage.name.toLowerCase());
   }
 
-  async function copyText(text, button, idle) {
+  async function copyText(text, button, idleKey) {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
       return;
     }
-    button.textContent = "copied";
-    setTimeout(() => { button.textContent = idle; }, 1200);
+    button.textContent = copyLabel("copy.copied");
+    setTimeout(() => { button.textContent = copyLabel(idleKey); }, 1200);
   }
 
-  document.getElementById("copy-cmd").addEventListener("click", (event) => {
-    copyText(cmd.textContent, event.currentTarget, "copy");
+  copyCmdBtn.addEventListener("click", (event) => {
+    copyText(cmd.textContent, event.currentTarget, "copy.cmd");
   });
 
-  document.getElementById("copy-code").addEventListener("click", (event) => {
-    const stage = stages[buttons.findIndex((button) => button.getAttribute("aria-selected") === "true")];
-    copyText(stage.code, event.currentTarget, "copy code");
+  copyCodeBtn.addEventListener("click", (event) => {
+    copyText(stages[currentIndex].code, event.currentTarget, "copy.code");
+  });
+
+  function applyLang(next) {
+    lang = next;
+    const dict = next === "tr" ? TR : null;
+
+    document.documentElement.lang = next;
+    document.title = TITLES[next][0];
+    metaDesc.setAttribute("content", TITLES[next][1]);
+    langGroup.setAttribute("aria-label", next === "tr" ? "Dil" : "Language");
+    primaryNav.setAttribute("aria-label", next === "tr" ? "Ana gezinme" : "Primary");
+    flow.setAttribute("aria-label", next === "tr" ? "Akış aşamaları" : "Pipeline stages");
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const value = dict && dict[el.dataset.i18n] != null ? dict[el.dataset.i18n] : originals.get(el);
+      if (value != null) el.textContent = value;
+    });
+
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      const value = dict && dict[el.dataset.i18nHtml] != null ? dict[el.dataset.i18nHtml] : originals.get(el);
+      if (value != null) el.innerHTML = value;
+    });
+
+    langButtons.forEach((button) => {
+      const on = button.dataset.lang === next;
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-pressed", String(on));
+    });
+
+    buttons.forEach((button, index) => {
+      button.querySelector(".label").textContent = displayName(stages[index]);
+    });
+
+    select(currentIndex, false);
+
+    try { localStorage.setItem("styx-lang", next); } catch { /* private mode */ }
+  }
+
+  langButtons.forEach((button) => {
+    button.addEventListener("click", () => applyLang(button.dataset.lang));
   });
 
   const wanted = stages.findIndex(
     (stage) => stage.name.toLowerCase() === location.hash.slice(1).toLowerCase()
   );
-  select(wanted === -1 ? 0 : wanted, false);
+  currentIndex = wanted === -1 ? 0 : wanted;
 
   window.addEventListener("hashchange", () => {
     const index = stages.findIndex(
@@ -935,22 +1167,61 @@
     if (index !== -1) select(index, false);
   });
 
-  // Scroll reveal and reading progress. Both stay out of the way when the
-  // visitor prefers reduced motion.
+  const params = new URLSearchParams(location.search);
+  const stored = (() => { try { return localStorage.getItem("styx-lang"); } catch { return null; } })();
+  const pick = (value) => ["en", "tr"].includes(value) ? value : null;
+  const navLang = (navigator.language || "").toLowerCase();
+  const initial = pick(params.get("lang")) || pick(stored) || (navLang.startsWith("tr") ? "tr" : "en");
+  applyLang(initial);
+
+  // Scroll reveal, the reading progress bar, and a one-time count-up on the
+  // real project numbers. All of it steps aside for reduced motion.
   const revealables = [...document.querySelectorAll(".reveal")];
+
+  const animateCounts = (root) => {
+    root.querySelectorAll("[data-count]").forEach((el) => {
+      const target = Number(el.dataset.count);
+      if (reduced || target === 0) {
+        el.textContent = String(target);
+        return;
+      }
+      const start = performance.now();
+      const duration = 900 + Math.min(400, target * 8);
+      const step = (now) => {
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = String(Math.round(target * eased));
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  };
+
   if (reduced || !("IntersectionObserver" in window)) {
-    revealables.forEach((el) => el.classList.add("in"));
+    revealables.forEach((el) => {
+      el.classList.add("in");
+      if (el.classList.contains("stats")) animateCounts(el);
+    });
   } else {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in");
-          observer.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("in");
+        if (entry.target.classList.contains("stats")) animateCounts(entry.target);
+        observer.unobserve(entry.target);
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     revealables.forEach((el) => observer.observe(el));
   }
+
+  // A soft light follows the pointer across each card. Hover only, no layout.
+  document.querySelectorAll(".card").forEach((card) => {
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", (event.clientX - rect.left) + "px");
+      card.style.setProperty("--my", (event.clientY - rect.top) + "px");
+    });
+  });
 
   const progress = document.getElementById("progress");
   const paint = () => {
