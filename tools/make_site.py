@@ -8,6 +8,7 @@ of the stages below.
 """
 
 import ast
+import html
 import inspect
 import json
 from pathlib import Path
@@ -172,15 +173,137 @@ def build_stages():
     ]
 
 
+def _top_severity(findings):
+    if not findings:
+        return "NONE"
+    from lab import headers
+
+    return min(
+        findings,
+        key=lambda item: headers.SEVERITY_RANK.get(item["severity"], 99),
+    )["severity"]
+
+
+def build_game():
+    """A triage game built from the lab's real profiles and grader."""
+    from lab import headers
+    from lab.web import security_headers_lab as server
+
+    weak = server.WEAK_HEADERS
+    secure = server.SECURITY_HEADERS
+    summary = headers.summarize(headers.analyze(weak))
+
+    table = []
+    for name in secure:
+        findings = [
+            finding
+            for finding in headers.analyze({name: weak[name]})
+            if finding["header"] == name
+        ]
+        table.append(
+            {
+                "name": name,
+                "secure": secure[name],
+                "weak": weak[name],
+                "severity": _top_severity(findings),
+            }
+        )
+
+    cases = [
+        ("weak", "Content-Security-Policy"),
+        ("weak", "X-Frame-Options"),
+        ("weak", "Referrer-Policy"),
+        ("weak", "X-Content-Type-Options"),
+        ("weak", "Permissions-Policy"),
+        ("secure", "Referrer-Policy"),
+    ]
+
+    rounds = []
+    for profile, name in cases:
+        value = server.PROFILE_HEADERS[profile].get(name)
+        probe = {name: value} if value is not None else {}
+        findings = [
+            finding
+            for finding in headers.analyze(probe)
+            if finding["header"] == name
+        ]
+        rounds.append(
+            {
+                "profile": profile,
+                "header": name,
+                "value": value,
+                "severity": _top_severity(findings),
+                "findings": [
+                    {
+                        "id": finding["id"],
+                        "severity": finding["severity"],
+                        "message": finding["message"],
+                    }
+                    for finding in findings
+                ],
+            }
+        )
+
+    return {
+        "rounds": rounds,
+        "headers": table,
+        "summary": {
+            "HIGH": summary["HIGH"],
+            "MEDIUM": summary["MEDIUM"],
+            "LOW": summary["LOW"],
+            "total": summary["total"],
+        },
+        "secure_findings": len(headers.analyze(secure)),
+    }
+
+
+def build_response():
+    """The exact secure response the lab would send, as page markup."""
+    from lab.web import security_headers_lab as server
+
+    lines = [
+        '<span class="m">HTTP/1.0</span> 200 OK',
+        '<span class="h">Server:</span> STYX-LAB/' + server.VERSION,
+    ]
+    for name, value in server.SECURITY_HEADERS.items():
+        lines.append(
+            '<span class="h">' + html.escape(name) + ":</span> "
+            + html.escape(value)
+        )
+    lines.append('<span class="h">Cache-Control:</span> no-store')
+    return "\n".join(lines)
+
+
 def main():
     stages = build_stages()
+    game = build_game()
+    response = build_response()
     template = TEMPLATE.read_text(encoding="utf-8")
     payload = json.dumps(stages, indent=2, ensure_ascii=False)
-    if "</script" in payload.lower():
-        raise SystemExit("stage data contains a closing script tag")
-    html = template.replace("__STAGE_DATA__", payload)
-    OUT.write_text(html, encoding="utf-8")
-    print(f"wrote {OUT.relative_to(ROOT)} ({len(stages)} stages)")
+    game_payload = json.dumps(game, indent=2, ensure_ascii=False)
+    for blob in (payload, game_payload):
+        if "</script" in blob.lower():
+            raise SystemExit("generated data contains a closing script tag")
+    rows = []
+    for entry in game["headers"]:
+        severity = entry["severity"]
+        rows.append(
+            "<tr>"
+            f'<td class="hname"><code>{html.escape(entry["name"])}</code></td>'
+            f'<td class="hval"><code>{html.escape(entry["secure"])}</code></td>'
+            f'<td class="hval"><code>{html.escape(entry["weak"])}</code>'
+            f'<span class="sev {severity.lower()}" data-sev="{severity}">{severity}</span></td>'
+            "</tr>"
+        )
+    page = template.replace("__STAGE_DATA__", payload)
+    page = page.replace("__GAME_DATA__", game_payload)
+    page = page.replace("__HEADER_ROWS__", "\n".join(rows))
+    page = page.replace("__HERO_RESPONSE__", response)
+    OUT.write_text(page, encoding="utf-8")
+    print(
+        f"wrote {OUT.relative_to(ROOT)} "
+        f"({len(stages)} stages, {len(game['rounds'])} rounds)"
+    )
 
 
 if __name__ == "__main__":

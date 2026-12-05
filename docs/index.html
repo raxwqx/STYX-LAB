@@ -3,27 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>STYX-LAB — local-first HTTP security headers lab</title>
-<meta name="description" content="STYX-LAB serves one page under three profiles, reads the headers it actually sends, grades every value, and writes JSON and Markdown evidence. Loopback only.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314243a'/%3E%3Cpath d='M16 7l9 9-9 9-9-9z' fill='%23f2e8d5'/%3E%3C/svg%3E">
+<title>STYX-LAB — a local HTTP security headers lab</title>
+<meta name="description" content="STYX-LAB serves one page under three profiles, reads the headers that actually came back, grades every value, and writes JSON and Markdown evidence. Loopback only.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2314243a'/%3E%3Cpath d='M16 6l10 10-10 10-10-10z' fill='none' stroke='%23f2e8d5' stroke-width='2'/%3E%3Cpath d='M16 12l4 4-4 4-4-4z' fill='%23f2e8d5'/%3E%3C/svg%3E">
 <style>
   :root {
-    --ink: #05070b;
+    --ink: #05070a;
     --bg: #080b11;
     --navy: #14243a;
-    --navy-soft: #0e1a2b;
-    --panel: rgba(17, 29, 46, 0.66);
+    --navy-deep: #0b1421;
     --cream: #f2e8d5;
     --cream-2: #d9d0bd;
-    --text: #c4beaf;
+    --text: #c3bdae;
     --dim: #8b95a5;
     --faint: #66707f;
-    --line: rgba(242, 232, 213, 0.11);
-    --line-soft: rgba(242, 232, 213, 0.06);
+    --line: rgba(242, 232, 213, 0.13);
+    --line-soft: rgba(242, 232, 213, 0.07);
     --accent: #e9dcbf;
+    --rust: #d3a082;
     --mono: ui-monospace, SFMono-Regular, "Fira Code", "DejaVu Sans Mono", monospace;
     --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    --serif: Georgia, "Times New Roman", serif;
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Liberation Serif", serif;
+    --rail: 264px;
   }
 
   * { box-sizing: border-box; }
@@ -48,95 +49,107 @@
     z-index: 0;
     pointer-events: none;
     background:
-      radial-gradient(60% 42% at 78% -8%, rgba(20, 36, 58, 0.85), transparent 72%),
-      radial-gradient(40% 34% at 4% 104%, rgba(20, 36, 58, 0.45), transparent 76%);
+      radial-gradient(46% 38% at 88% -6%, rgba(20, 36, 58, 0.55), transparent 72%),
+      radial-gradient(40% 32% at 0% 108%, rgba(20, 36, 58, 0.35), transparent 76%);
   }
 
-  .progress {
-    position: fixed;
-    inset: 0 auto auto 0;
-    z-index: 20;
-    width: 100%;
-    height: 2px;
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    background: linear-gradient(90deg, transparent, var(--cream) 70%, var(--cream));
-    opacity: 0.7;
-  }
-
-  header, main, footer { position: relative; z-index: 1; }
-
-  .shell { width: min(1120px, 100% - 40px); margin: 0 auto; }
+  [hidden] { display: none !important; }
 
   a { color: inherit; }
 
-  header { border-bottom: 1px solid var(--line-soft); }
+  .skip {
+    position: fixed;
+    top: -60px;
+    left: 12px;
+    z-index: 100;
+    padding: 9px 14px;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-decoration: none;
+  }
+  .skip:focus { top: 12px; }
 
-  .top {
+  :focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+
+  /* ---------------------------------------------------------------- rail */
+
+  .rail {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: var(--rail);
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 20px 0 17px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 42px;
+    padding: 30px 26px 24px;
+    border-right: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(20, 36, 58, 0.20), rgba(5, 7, 10, 0.4) 45%, rgba(5, 7, 10, 0.6));
+    backdrop-filter: blur(6px);
   }
 
-  .brand { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
-  .mark {
-    font-family: var(--mono);
-    font-size: 24px;
-    line-height: 1;
-    color: var(--cream);
-    animation: breathe 6s ease-in-out infinite;
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
   }
-  .name {
+  .brand .glyph { color: var(--cream); font-size: 19px; line-height: 1; animation: blink 6s ease-in-out infinite; }
+  .brand .word {
     font-family: var(--mono);
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
-    letter-spacing: 6px;
+    letter-spacing: 0.26em;
     color: var(--cream);
   }
-  .tag {
+  .brand-sub {
+    margin: 7px 0 0;
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 2.2px;
+    font-size: 8.5px;
+    letter-spacing: 0.30em;
     text-transform: uppercase;
     color: var(--faint);
-    border-left: 1px solid var(--line);
-    padding-left: 12px;
   }
 
-  .head-tools { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-
-  nav { display: flex; align-items: center; gap: 18px; font-family: var(--mono); font-size: 11px; }
-  nav a {
-    color: var(--dim);
+  .rail-nav { display: flex; flex-direction: column; }
+  .rail-nav a {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line-soft);
     text-decoration: none;
-    padding-bottom: 2px;
-    border-bottom: 1px solid transparent;
-    transition: color 160ms ease, border-color 160ms ease;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+    transition: color 160ms ease, padding-left 160ms ease;
   }
-  nav a:hover, nav a:focus-visible { color: var(--cream); border-color: var(--cream); }
+  .rail-nav a .n { font-size: 8.5px; color: var(--faint); }
+  .rail-nav a:hover { color: var(--cream); padding-left: 4px; }
+  .rail-nav a.active { color: var(--cream); }
+  .rail-nav a.active .n { color: var(--accent); }
+
+  .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 15px; }
 
   .lang {
-    display: flex;
-    align-items: center;
+    display: inline-flex;
+    align-self: flex-start;
     gap: 1px;
     padding: 2px;
     border: 1px solid var(--line);
-    border-radius: 6px;
-    font-family: var(--mono);
   }
   .lang button {
     appearance: none;
     border: 0;
     background: transparent;
     color: var(--faint);
-    font: inherit;
-    font-size: 10px;
-    letter-spacing: 1.2px;
-    padding: 3px 8px;
-    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    padding: 3px 9px;
     cursor: pointer;
     transition: color 140ms ease, background 140ms ease;
   }
@@ -144,402 +157,391 @@
   .lang button.on { background: var(--cream); color: #10141c; }
   .lang button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
 
-  main { display: block; }
-
-  .eyebrow {
+  .loop {
     display: flex;
     align-items: center;
-    gap: 9px;
-    margin: 0 0 16px;
+    gap: 8px;
+    margin: 0;
     font-family: var(--mono);
-    font-size: 10.5px;
-    letter-spacing: 3.4px;
+    font-size: 9px;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--dim);
+    color: var(--faint);
   }
-
-  .eyebrow .dot {
+  .loop .dot {
     width: 5px;
     height: 5px;
     border-radius: 50%;
     background: var(--accent);
-    box-shadow: 0 0 0 0 rgba(233, 220, 191, 0.5);
-    animation: ping 2.6s ease-out infinite;
+    animation: ping 2.8s ease-out infinite;
   }
 
-  .hero {
+  .rail-meter { height: 1px; background: var(--line); }
+  .rail-meter span { display: block; width: 0; height: 100%; background: var(--cream); transition: width 120ms linear; }
+  .rail-pct {
+    margin: -8px 0 0;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--faint);
+  }
+
+  /* ---------------------------------------------------------------- main */
+
+  main { position: relative; z-index: 1; margin-left: var(--rail); }
+
+  .wrap { width: min(1120px, 100% - 80px); margin: 0 auto; }
+
+  /* ---------------------------------------------------------------- hero */
+
+  .hero { padding: clamp(64px, 8vw, 108px) 0 74px; border-bottom: 1px solid var(--line-soft); }
+
+  .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-    align-items: center;
-    gap: 48px;
-    padding: 84px 0 72px;
+    grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: end;
   }
 
-  .hero-copy > * { animation: rise 760ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .hero-copy > :nth-child(1) { animation-delay: 40ms; }
-  .hero-copy > :nth-child(2) { animation-delay: 110ms; }
-  .hero-copy > :nth-child(3) { animation-delay: 180ms; }
-  .hero-copy > :nth-child(4) { animation-delay: 250ms; }
-  .hero-copy > :nth-child(5) { animation-delay: 320ms; }
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 20px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.30em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .kicker .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: ping 2.8s ease-out infinite;
+  }
 
   h1 {
-    margin: 0 0 22px;
-    font-size: clamp(34px, 5vw, 58px);
-    line-height: 1.06;
-    font-weight: 550;
-    letter-spacing: -1.2px;
+    margin: 0 0 24px;
+    font-family: var(--serif);
+    font-size: clamp(44px, 6.4vw, 84px);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
     color: var(--cream);
   }
+  h1 em { font-style: italic; color: var(--accent); }
 
-  h1 em {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.4px;
-    color: var(--accent);
-  }
-
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    h1 em {
-      background: linear-gradient(100deg, #e9dcbf 0%, #fff8e8 38%, #d9c9a3 54%, #e9dcbf 76%);
-      background-size: 220% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: transparent;
-      animation: shimmer 11s linear infinite;
-    }
-  }
-
-  .lede { margin: 0 0 28px; max-width: 56ch; font-size: 16px; color: var(--text); }
-  .lede code {
+  .hero-lede { margin: 0; max-width: 52ch; font-size: 15.5px; color: var(--dim); }
+  .hero-lede code {
     font-family: var(--mono);
-    font-size: 0.92em;
+    font-size: 0.9em;
     color: var(--cream-2);
-    background: rgba(242, 232, 213, 0.07);
-    border: 1px solid var(--line-soft);
-    border-radius: 4px;
-    padding: 1px 5px;
+    border-bottom: 1px solid var(--line);
   }
 
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 
   .btn {
-    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    overflow: hidden;
-    padding: 11px 18px;
+    padding: 10px 16px;
     border: 1px solid var(--cream);
-    border-radius: 7px;
     background: var(--cream);
     color: #10141c;
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 1.2px;
+    font-size: 10px;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     text-decoration: none;
-    transition: transform 160ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
-  }
-  .btn::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.4) 50%, transparent 75%);
-    transform: translateX(-140%);
-  }
-  .btn:hover, .btn:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28); }
-  .btn:hover::after, .btn:focus-visible::after { animation: sheen 720ms ease; }
-  .btn.ghost { background: transparent; color: var(--cream); border-color: var(--line); }
-  .btn.ghost::after { background: linear-gradient(110deg, transparent 25%, rgba(242, 232, 213, 0.24) 50%, transparent 75%); }
-  .btn.ghost:hover, .btn.ghost:focus-visible { border-color: var(--cream); background: rgba(242, 232, 213, 0.05); }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-    margin: 26px 0 0;
-    padding: 0;
-    list-style: none;
-    font-family: var(--mono);
-    font-size: 10.5px;
-    color: var(--faint);
-  }
-  .chips li::before { content: "◆"; margin-right: 7px; font-size: 8px; color: var(--dim); }
-
-  .hero-art { position: relative; display: flex; justify-content: center; animation: rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 180ms both; }
-  .hero-art svg { width: min(100%, 330px); height: auto; overflow: visible; }
-  .frame { transform-origin: 160px 160px; animation: spin 46s linear infinite; }
-  .frame-rev { transform-origin: 160px 160px; animation: spin 34s linear infinite reverse; }
-  .core { animation: float 7s ease-in-out infinite; filter: drop-shadow(0 0 16px rgba(242, 232, 213, 0.10)); }
-  .halo { animation: halo 7s ease-in-out infinite; }
-  .orbit { transform-origin: 160px 160px; animation: spin 16s linear infinite; }
-  .orbit-2 { transform-origin: 160px 160px; animation: spin 24s linear infinite reverse; }
-
-  .band { padding: 68px 0 8px; }
-
-  .band-head { max-width: 760px; margin-bottom: 34px; }
-  .band h2, .callout h2 {
-    margin: 0 0 12px;
-    font-size: clamp(24px, 3.2vw, 34px);
-    line-height: 1.18;
-    font-weight: 550;
-    letter-spacing: -0.5px;
-    color: var(--cream);
-  }
-  .band p, .callout p { margin: 0; color: var(--dim); font-size: 15px; }
-  .band p code, .callout p code { font-family: var(--mono); font-size: 0.9em; color: var(--cream-2); }
-
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .card {
-    position: relative;
-    overflow: hidden;
-    padding: 24px 22px 22px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: linear-gradient(180deg, rgba(20, 36, 58, 0.44), rgba(9, 14, 22, 0.35));
-    transition: transform 220ms ease, border-color 220ms ease, background 220ms ease;
-  }
-  .card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(242, 232, 213, 0.10), transparent 65%);
-    opacity: 0;
-    transition: opacity 240ms ease;
-  }
-  .card:hover::before { opacity: 1; }
-  .card > * { position: relative; z-index: 1; }
-  .card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(242, 232, 213, 0.28);
-    background: linear-gradient(180deg, rgba(24, 42, 67, 0.58), rgba(9, 14, 22, 0.4));
-  }
-  .card .n {
-    display: block;
-    margin-bottom: 26px;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 2px;
-    color: var(--faint);
-  }
-  .card h3 {
-    margin: 0 0 8px;
-    font-family: var(--mono);
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: 2.2px;
-    text-transform: uppercase;
-    color: var(--cream);
-  }
-  .card p { margin: 0; font-size: 13.5px; line-height: 1.62; color: var(--dim); }
-  .card p b { color: var(--cream-2); font-weight: 600; }
-
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: 30px 0 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
-  .stat { padding: 20px 22px 18px; border-left: 1px solid var(--line-soft); }
-  .stat:first-child { border-left: 0; padding-left: 0; }
-  .stat b {
-    display: block;
-    font-family: var(--mono);
-    font-size: 24px;
-    font-weight: 500;
-    color: var(--cream);
-    font-variant-numeric: tabular-nums;
-  }
-  .stat span {
-    display: block;
-    margin-top: 2px;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-    color: var(--faint);
-  }
-
-  .callout {
-    margin-top: 62px;
-    padding: 30px 32px;
-    border: 1px solid var(--line);
-    border-left: 2px solid var(--accent);
-    border-radius: 0 12px 12px 0;
-    background: linear-gradient(90deg, rgba(20, 36, 58, 0.55), rgba(10, 15, 24, 0.3));
-  }
-  .callout h2 { font-size: clamp(22px, 2.8vw, 30px); }
-  .callout p { max-width: 78ch; }
-
-  .severity { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .severity span {
-    padding: 4px 10px;
-    border: 1px solid var(--line);
-    border-radius: 99px;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 1.4px;
-    color: var(--cream-2);
-  }
-  .severity span.high { border-color: rgba(242, 232, 213, 0.4); color: var(--cream); }
-
-  .flow {
-    display: flex;
-    align-items: stretch;
-    overflow-x: auto;
-    padding: 2px 0 24px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--line) transparent;
-  }
-
-  .stage {
-    position: relative;
-    flex: 1 1 0;
-    min-width: 0;
-    appearance: none;
-    text-align: left;
-    font: inherit;
-    color: inherit;
-    background: transparent;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 13px 15px 12px;
     cursor: pointer;
-    transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+    transition: background 160ms ease, color 160ms ease, transform 160ms ease;
   }
-  .stage:hover { border-color: rgba(242, 232, 213, 0.24); transform: translateY(-2px); }
-  .stage:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
-  .stage[aria-selected="true"] {
-    border-color: rgba(242, 232, 213, 0.65);
-    background: linear-gradient(180deg, rgba(22, 39, 62, 0.75), rgba(12, 20, 32, 0.6));
-  }
-  .stage[aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    left: 15px;
-    right: 15px;
-    bottom: -1px;
-    height: 1px;
-    background: var(--cream);
-    animation: grow 260ms ease-out both;
-  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.line { background: transparent; color: var(--cream); border-color: var(--line); }
+  .btn.line:hover { background: rgba(242, 232, 213, 0.05); border-color: var(--cream); }
+  .btn.small { padding: 8px 12px; font-size: 9px; }
 
-  .num { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 1.2px; color: var(--faint); }
-  .label {
-    display: block;
-    margin: 4px 0 2px;
-    font-family: var(--mono);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1.4px;
-    line-height: 1.3;
-    color: var(--text);
-  }
-  .stage[aria-selected="true"] .label { color: var(--cream); }
-  .file {
-    display: block;
-    overflow: hidden;
+  .hero-facts {
+    margin: 28px 0 0;
     font-family: var(--mono);
     font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     color: var(--faint);
-    white-space: nowrap;
-    text-overflow: ellipsis;
   }
+  .hero-facts b { color: var(--cream-2); font-weight: 500; }
 
-  .link {
+  /* response specimen */
+  .response {
     position: relative;
-    flex: 0 0 20px;
-    align-self: center;
-    height: 1px;
-    background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
+    margin: 0;
+    border: 1px solid rgba(242, 232, 213, 0.24);
+    background: linear-gradient(180deg, rgba(20, 36, 58, 0.50), rgba(6, 9, 14, 0.92));
+    box-shadow: 16px 16px 0 rgba(20, 36, 58, 0.35);
+    transform: rotate(-1.1deg);
+    min-width: 0;
   }
-  .link::after {
-    content: "";
-    position: absolute;
-    top: -2px;
-    left: 0;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-    opacity: 0;
-    animation: flow 3s linear infinite;
-    animation-delay: var(--delay, 0s);
-  }
-
-  .panel {
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--panel);
-    transition: border-color 200ms ease;
-  }
-  .panel.is-swapping { border-color: rgba(242, 232, 213, 0.26); }
-
-  .panel-head {
+  .response-bar {
     display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 9px 15px;
-    border-bottom: 1px solid var(--line-soft);
-    background: rgba(7, 11, 17, 0.5);
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
     font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .response-bar .ok { color: var(--accent); }
+  .response pre {
+    margin: 0;
+    padding: 15px 14px;
+    overflow: auto;
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1.75;
+    color: var(--dim);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .response .h { color: var(--cream-2); }
+  .response .m { color: var(--accent); }
+  .response figcaption {
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+  }
+  .scanline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(242, 232, 213, 0.55), transparent);
+    box-shadow: 0 0 20px rgba(242, 232, 213, 0.22);
+    animation: scan 7s linear infinite;
+    pointer-events: none;
+  }
+  .stamp {
+    position: absolute;
+    top: -15px;
+    right: -12px;
+    padding: 5px 9px;
+    border: 1px solid rgba(242, 232, 213, 0.55);
+    background: var(--bg);
+    transform: rotate(3.5deg);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cream-2);
+  }
+  .stamp b { font-size: 12px; color: var(--cream); }
+
+  /* ---------------------------------------------------------------- ticker */
+
+  .ticker {
+    overflow: hidden;
+    border-bottom: 1px solid var(--cream);
+    background: var(--cream);
+    color: #10141c;
+  }
+  .ticker-track { display: flex; width: max-content; animation: ticker 42s linear infinite; }
+  .ticker-set {
+    padding: 9px 0;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .ticker-set span { padding: 0 24px; }
+
+  /* ---------------------------------------------------------------- sections */
+
+  .section { padding: 88px 0 92px; border-bottom: 1px solid var(--line-soft); scroll-margin-top: 84px; }
+
+  .section-grid {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    column-gap: 30px;
+  }
+
+  .sec-head { grid-column: 1 / -1; display: grid; grid-template-columns: 140px minmax(0, 1fr); column-gap: 30px; align-items: end; }
+
+  .sec-num {
+    font-family: var(--serif);
+    font-size: clamp(62px, 7.4vw, 96px);
+    font-weight: 400;
+    line-height: 0.78;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(242, 232, 213, 0.26);
+  }
+
+  .sec-kicker {
+    margin: 0 0 10px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
     color: var(--dim);
   }
-  .panel-head .path { color: var(--cream-2); }
-  .panel-head .lines { margin-left: auto; color: var(--faint); }
 
-  .panel-body { padding: 20px 20px 0; }
-  .panel h3 {
-    margin: 0 0 6px;
-    font-family: var(--mono);
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.2px;
+  h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(30px, 3.8vw, 48px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
     color: var(--cream);
   }
-  .panel p { margin: 0 0 14px; max-width: 78ch; font-size: 13.5px; color: var(--dim); }
 
+  .sec-body { grid-column: 2; min-width: 0; }
+
+  .lead { margin: 22px 0 0; max-width: 66ch; font-size: 15px; color: var(--dim); }
+  .lead code { font-family: var(--mono); font-size: 0.9em; color: var(--cream-2); }
+
+  /* ledger */
+
+  .ledger { margin-top: 38px; border-top: 1px solid var(--line); }
+  .ledger article {
+    display: grid;
+    grid-template-columns: 44px 190px minmax(0, 1fr);
+    gap: 20px;
+    align-items: baseline;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .ledger .n { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--faint); }
+  .ledger h3 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.20em;
+    text-transform: uppercase;
+    color: var(--cream);
+  }
+  .ledger p { margin: 0; font-size: 13.5px; color: var(--dim); }
+  .ledger p b { color: var(--cream-2); font-weight: 600; }
+
+  blockquote {
+    margin: 42px 0 0;
+    max-width: 54ch;
+    padding-left: 22px;
+    border-left: 1px solid var(--accent);
+    font-family: var(--serif);
+    font-size: clamp(20px, 2.3vw, 27px);
+    font-style: italic;
+    line-height: 1.42;
+    color: var(--cream-2);
+  }
+
+  /* ---------------------------------------------------------------- pipeline */
+
+  .pipeline {
+    display: grid;
+    grid-template-columns: 296px minmax(0, 1fr);
+    gap: 26px;
+    margin-top: 38px;
+    align-items: start;
+  }
+
+  .stage-index { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+
+  .stage {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 2px 10px;
+    padding: 13px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line-soft);
+    border-left: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease;
+  }
+  .stage:hover { background: rgba(242, 232, 213, 0.035); }
+  .stage .sn { grid-row: span 2; font-family: var(--mono); font-size: 8.5px; color: var(--faint); padding-top: 2px; }
+  .stage .sl { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; color: var(--text); }
+  .stage .sf { overflow: hidden; font-family: var(--mono); font-size: 8.5px; color: var(--faint); white-space: nowrap; text-overflow: ellipsis; }
+  .stage[aria-selected="true"] {
+    border-left-color: var(--cream);
+    background: linear-gradient(90deg, rgba(20, 36, 58, 0.72), rgba(20, 36, 58, 0.08));
+  }
+  .stage[aria-selected="true"] .sl { color: var(--cream); }
+  .stage[aria-selected="true"] .sn { color: var(--accent); }
+
+  .code-pane { min-width: 0; border: 1px solid var(--line); background: rgba(8, 12, 19, 0.72); }
+  .pane-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line-soft);
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--faint);
+  }
+  .pane-head .path { color: var(--cream-2); }
+  .pane-head .lines { margin-left: auto; }
+  .pane-body { padding: 18px 18px 0; }
+  .pane-body h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 21px; font-weight: 400; color: var(--cream); }
+  .pane-body p { margin: 0 0 14px; max-width: 72ch; font-size: 13px; color: var(--dim); }
   .cmd {
     display: flex;
     align-items: center;
-    gap: 9px;
-    margin: 0 0 16px;
-    padding: 8px 11px;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 8px 10px;
     overflow-x: auto;
     border: 1px solid var(--line-soft);
-    border-radius: 7px;
-    background: rgba(5, 8, 13, 0.7);
+    background: rgba(4, 6, 10, 0.7);
     font-family: var(--mono);
-    font-size: 11.5px;
+    font-size: 10.5px;
   }
   .cmd .prompt { color: var(--accent); }
   .cmd code { color: var(--text); white-space: nowrap; }
-
   pre {
     margin: 0;
-    padding: 15px 17px;
-    max-height: min(52vh, 560px);
+    padding: 14px 16px;
+    max-height: min(50vh, 520px);
     overflow: auto;
     border-top: 1px solid var(--line-soft);
-    background: rgba(5, 8, 13, 0.78);
+    background: rgba(4, 6, 10, 0.82);
     font-family: var(--mono);
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.62;
     tab-size: 4;
   }
   pre code { font-family: inherit; white-space: pre; }
+
+  .ghost {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    padding: 4px 7px;
+    cursor: pointer;
+    transition: color 140ms ease, border-color 140ms ease;
+  }
+  .ghost:hover, .ghost:focus-visible { border-color: var(--dim); color: var(--cream); }
+  .cmd .ghost { margin-left: auto; }
 
   .swap-in { animation: swap 240ms ease-out both; }
 
@@ -549,274 +551,692 @@
   .tok-num { color: #dcc39a; }
   .tok-def { color: #fff6e4; font-weight: 600; }
 
-  .ghost {
-    appearance: none;
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    background: transparent;
-    color: var(--faint);
+  /* ---------------------------------------------------------------- cream band */
+
+  .band-cream {
+    background: var(--cream);
+    color: #0d1826;
+    border-bottom: 1px solid var(--cream);
+  }
+  .band-cream .section { border-bottom: 0; }
+  .band-cream .sec-num { -webkit-text-stroke-color: rgba(13, 24, 38, 0.28); }
+  .band-cream .sec-kicker { color: rgba(13, 24, 38, 0.55); }
+  .band-cream h2 { color: #0d1826; }
+  .band-cream .lead { color: rgba(13, 24, 38, 0.70); }
+  .band-cream .lead code { color: #0d1826; border-bottom-color: rgba(13, 24, 38, 0.3); }
+
+  .table-wrap { margin-top: 34px; overflow-x: auto; scrollbar-color: rgba(13, 24, 38, 0.35) transparent; }
+  .header-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-align: left;
+  }
+  .header-table th {
+    padding: 0 12px 10px;
+    border-bottom: 1px solid rgba(13, 24, 38, 0.30);
+    font-size: 8.5px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(13, 24, 38, 0.55);
+  }
+  .header-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid rgba(13, 24, 38, 0.14);
+    vertical-align: top;
+  }
+  .header-table .hname code { color: #0d1826; font-weight: 700; }
+  .header-table .hval code { color: rgba(13, 24, 38, 0.78); white-space: normal; word-break: break-word; font-size: 10px; }
+  .header-table th:first-child, .header-table td:first-child { padding-left: 0; }
+  .header-table th:last-child, .header-table td:last-child { padding-right: 0; }
+
+  .sev {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 5px;
+    border: 1px solid rgba(13, 24, 38, 0.4);
+    font-size: 8px;
+    letter-spacing: 0.10em;
+    vertical-align: 1px;
+  }
+  .sev.high { background: #0d1826; color: var(--cream); border-color: #0d1826; }
+  .sev.medium { border-color: rgba(13, 24, 38, 0.55); }
+  .sev.low { border-color: rgba(13, 24, 38, 0.3); color: rgba(13, 24, 38, 0.6); }
+
+  .table-note {
+    margin: 18px 0 0;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    color: rgba(13, 24, 38, 0.55);
+  }
+
+  /* ---------------------------------------------------------------- findings */
+
+  .findings-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(30px, 5vw, 64px);
+    align-items: end;
+    margin-top: 36px;
+  }
+
+  .claim {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(34px, 4.6vw, 62px);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: var(--cream);
+  }
+  .claim em { font-style: italic; color: var(--accent); }
+
+  .find-lede { margin: 18px 0 0; max-width: 52ch; font-size: 14px; color: var(--dim); }
+
+  .sev-bars { border-top: 1px solid var(--line); }
+  .sev-row {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr) 34px;
+    gap: 12px;
+    align-items: center;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .sev-row b { font-weight: 500; color: var(--cream); text-align: right; font-variant-numeric: tabular-nums; }
+  .bar { height: 2px; background: rgba(242, 232, 213, 0.12); }
+  .bar span { display: block; width: 0; height: 100%; background: var(--cream); transition: width 900ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+  .find-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    align-items: baseline;
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
     font-family: var(--mono);
     font-size: 9.5px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    padding: 4px 7px;
-    cursor: pointer;
-    transition: color 140ms ease, border-color 140ms ease;
+    letter-spacing: 0.05em;
+    color: var(--faint);
   }
-  .ghost:hover, .ghost:focus-visible { border-color: var(--dim); color: var(--cream); }
-  .cmd .ghost { margin-left: auto; }
+  .find-foot b { font-family: var(--serif); font-size: 24px; font-weight: 400; color: var(--cream); }
+  .find-foot code { color: var(--cream-2); }
 
-  .nots {
+  /* ---------------------------------------------------------------- game */
+
+  .bench {
+    position: relative;
+    margin-top: 38px;
+    overflow: hidden;
+    border: 1px solid rgba(242, 232, 213, 0.22);
+    background:
+      radial-gradient(90% 130% at 12% -10%, rgba(20, 36, 58, 0.85), transparent 70%),
+      rgba(5, 8, 13, 0.8);
+  }
+  .bench::before, .bench::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 1px solid rgba(242, 232, 213, 0.35);
+    pointer-events: none;
+  }
+  .bench::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+  .bench::after { right: 8px; bottom: 8px; border-left: 0; border-top: 0; }
+
+  .bench-bar {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.20em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .bench-bar .title { color: var(--cream); }
+  .bench-bar .spacer { margin-left: auto; }
+  .bench-bar b { font-weight: 500; color: var(--cream-2); font-variant-numeric: tabular-nums; }
+
+  .bench-body { padding: 26px; }
+
+  .specimen {
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent);
+    padding: 15px 17px;
+    background: rgba(4, 7, 11, 0.55);
+  }
+  .spec-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0 0 10px;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .spec-meta .profile { color: var(--accent); }
+  .spec-name { margin: 0 0 5px; font-family: var(--mono); font-size: 14px; color: var(--cream); }
+  .spec-value { margin: 0; font-family: var(--mono); font-size: 11px; line-height: 1.6; color: var(--dim); word-break: break-word; }
+
+  .hunt-q { margin: 18px 0 12px; font-size: 13px; color: var(--dim); }
+
+  .answers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .answers button {
+    appearance: none;
+    padding: 10px 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 1px;
+    background: transparent;
+    color: var(--cream-2);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .answers button .key { display: block; margin-top: 3px; font-size: 8px; color: var(--faint); }
+  .answers button:hover:not(:disabled) { border-color: var(--cream); background: rgba(242, 232, 213, 0.06); }
+  .answers button.correct { background: var(--cream); border-color: var(--cream); color: #10141c; }
+  .answers button.correct .key { color: rgba(16, 20, 28, 0.55); }
+  .answers button.wrong { border-color: rgba(211, 160, 130, 0.6); color: var(--rust); text-decoration: line-through; }
+  .answers button:disabled { cursor: default; }
+  .answers button:disabled:not(.correct):not(.wrong) { opacity: 0.38; }
+
+  .feedback { margin-top: 16px; }
+  .verdict { margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing: 0.10em; text-transform: uppercase; }
+  .verdict.ok { color: var(--accent); }
+  .verdict.bad { color: var(--rust); }
+  .nofind { margin: 8px 0 0; font-size: 12px; color: var(--faint); }
+
+  .findings-list { list-style: none; margin: 12px 0 0; padding: 0; }
+  .findings-list li {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 6px 0;
+    border-top: 1px solid var(--line-soft);
+    font-size: 11.5px;
+    color: var(--dim);
+  }
+  .findings-list .tag {
+    flex: 0 0 auto;
+    padding: 1px 5px;
+    border: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 7.5px;
+    letter-spacing: 0.08em;
+    color: var(--cream-2);
+  }
+
+  .hunt-actions { margin-top: 16px; }
+
+  .hunt-result { padding: 6px 0 2px; }
+  .result-kicker { margin: 0; font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); }
+  .result-score { margin: 12px 0 4px; font-family: var(--serif); font-size: clamp(46px, 6vw, 72px); line-height: 1; color: var(--cream); }
+  .result-score span { font-size: 0.36em; color: var(--dim); }
+  .result-note { margin: 0 0 18px; font-size: 13px; color: var(--dim); }
+  .result-run {
+    margin: 20px 0 0;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--faint);
+  }
+  .result-run code { color: var(--cream-2); }
+
+  .bench-note { margin: 16px 0 0; font-family: var(--mono); font-size: 9px; line-height: 1.7; color: var(--faint); }
+
+  .bench-scan {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(180deg, transparent, rgba(242, 232, 213, 0.10), transparent);
+  }
+  .bench.scanning .bench-scan { animation: gameScan 720ms ease; }
+
+  /* ---------------------------------------------------------------- edges */
+
+  .edges {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 34px;
-    margin: 0;
+    margin: 34px 0 0;
     padding: 0;
     list-style: none;
     border-top: 1px solid var(--line);
   }
-  .nots li {
-    display: flex;
-    gap: 14px;
-    padding: 17px 0 16px;
+  .edges li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px 0;
     border-bottom: 1px solid var(--line-soft);
   }
-  .nots .no {
-    flex: 0 0 auto;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 1px;
-    color: var(--faint);
-    padding-top: 2px;
-  }
-  .nots b { display: block; font-size: 13.5px; font-weight: 600; color: var(--cream-2); }
-  .nots span { display: block; font-size: 12.5px; color: var(--faint); line-height: 1.5; }
+  .edges .n { font-family: var(--mono); font-size: 9px; color: var(--faint); padding-top: 2px; }
+  .edges b { display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cream-2); }
+  .edges span { display: block; margin-top: 3px; font-size: 12.5px; color: var(--faint); }
 
-  footer {
+  /* ---------------------------------------------------------------- footer */
+
+  .foot {
     display: flex;
-    justify-content: space-between;
-    gap: 14px;
     flex-wrap: wrap;
-    margin-top: 72px;
-    padding: 18px 0 30px;
-    border-top: 1px solid var(--line-soft);
+    justify-content: space-between;
+    gap: 16px;
+    padding: 26px 0 40px;
     font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
     color: var(--faint);
   }
-  footer .ok { color: var(--accent); }
-  footer a { text-decoration: none; border-bottom: 1px solid var(--line); }
-  footer a:hover { color: var(--cream); }
+  .foot .mark { color: var(--accent); }
+  .foot a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  .foot a:hover { color: var(--cream); }
 
-  .reveal { opacity: 0; transform: translateY(16px); transition: opacity 600ms ease, transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  /* ---------------------------------------------------------------- motion */
+
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity 620ms ease, transform 620ms cubic-bezier(0.2, 0.7, 0.2, 1); }
   .reveal.in { opacity: 1; transform: none; }
 
-  @keyframes flow {
-    0% { left: 0; opacity: 0; }
-    12% { opacity: 0.9; }
-    88% { opacity: 0.9; }
-    100% { left: calc(100% - 5px); opacity: 0; }
+  @keyframes scan {
+    0% { top: 8%; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 92%; opacity: 0; }
   }
   @keyframes ping {
     0% { box-shadow: 0 0 0 0 rgba(233, 220, 191, 0.5); }
     70% { box-shadow: 0 0 0 7px rgba(233, 220, 191, 0); }
     100% { box-shadow: 0 0 0 0 rgba(233, 220, 191, 0); }
   }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
-  @keyframes halo { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.8; } }
-  @keyframes breathe { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
-  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes blink { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+  @keyframes ticker { to { transform: translateX(-50%); } }
   @keyframes swap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @keyframes shimmer { to { background-position: -220% 0; } }
-  @keyframes sheen { to { transform: translateX(140%); } }
+  @keyframes gameScan { 0% { opacity: 0; transform: translateY(-100%); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(100%); } }
 
-  @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; gap: 34px; padding: 56px 0 50px; }
-    .hero-art { order: -1; justify-content: flex-start; }
-    .hero-art svg { width: min(46vw, 240px); }
-    .cards { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .stat:nth-child(3) { border-left: 0; padding-left: 0; }
-    .nots { grid-template-columns: 1fr; gap: 0; }
+  /* ---------------------------------------------------------------- responsive */
+
+  @media (max-width: 1120px) {
+    .wrap { width: min(1120px, 100% - 56px); }
+    .section-grid, .sec-head { grid-template-columns: 110px minmax(0, 1fr); column-gap: 24px; }
+    .sec-num { font-size: clamp(54px, 7vw, 80px); }
+    .ledger article { grid-template-columns: 40px 160px minmax(0, 1fr); }
   }
 
-  @media (max-width: 700px) {
-    .tag, nav { display: none; }
-    .lede { font-size: 15px; }
-    .stage { flex: 0 0 152px; }
-    .link { flex: 0 0 16px; }
-    .panel-head .lines { display: none; }
-    pre { font-size: 11px; max-height: 46vh; }
-    .callout { padding: 24px 22px; }
+  @media (max-width: 1100px) {
+    :root { --rail: 0px; }
+    .rail {
+      position: sticky;
+      inset: 0 0 auto 0;
+      width: auto;
+      height: auto;
+      flex-direction: row;
+      align-items: center;
+      gap: 18px;
+      padding: 12px 24px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      background: rgba(5, 7, 10, 0.90);
+      backdrop-filter: blur(12px);
+    }
+    .rail-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .brand-sub, .rail-nav, .rail-foot .loop, .rail-meter, .rail-pct { display: none; }
+    .rail-foot { margin-top: 0; margin-left: auto; }
+    .brand .word { font-size: 15px; letter-spacing: 0.2em; }
+    .brand .glyph { font-size: 16px; }
+    main { margin-left: 0; }
+    .hero-grid { grid-template-columns: 1fr; gap: 44px; align-items: start; }
+    .response { max-width: 560px; }
+    .section { padding: 70px 0 74px; scroll-margin-top: 70px; }
+    .pipeline { grid-template-columns: 240px minmax(0, 1fr); }
+  }
+
+  @media (max-width: 820px) {
+    .wrap { width: calc(100% - 40px); }
+    .section-grid, .sec-head { grid-template-columns: 1fr; }
+    .sec-num { font-size: 46px; line-height: 1; margin-bottom: 14px; }
+    .sec-body { grid-column: 1; }
+    .pipeline { grid-template-columns: 1fr; }
+    .stage-index { flex-direction: row; overflow-x: auto; border-top: 1px solid var(--line); scrollbar-width: thin; }
+    .stage { flex: 0 0 168px; border-bottom: 1px solid var(--line-soft); border-left: 0; border-top: 2px solid transparent; }
+    .stage[aria-selected="true"] { border-left-color: transparent; border-top-color: var(--cream); background: linear-gradient(180deg, rgba(20, 36, 58, 0.72), transparent); }
+    .findings-grid { grid-template-columns: 1fr; gap: 34px; }
+    .edges { grid-template-columns: 1fr; }
+    .ledger article { grid-template-columns: 34px minmax(0, 1fr); gap: 4px 12px; }
+    .ledger h3 { grid-column: 2; }
+    .ledger p { grid-column: 2; }
+  }
+
+  @media (max-width: 620px) {
+    .rail { padding: 10px 16px; }
+    .wrap { width: calc(100% - 32px); }
+    .hero { padding: 48px 0 52px; }
+    h1 { font-size: clamp(38px, 11vw, 54px); }
+    .stamp { display: none; }
+    .response { box-shadow: 8px 8px 0 rgba(20, 36, 58, 0.35); }
+    .section { padding: 58px 0 62px; }
+    .bench-body { padding: 18px; }
+    .bench-bar { gap: 10px; font-size: 8px; }
+    .answers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sev-row { grid-template-columns: 62px minmax(0, 1fr) 28px; font-size: 8px; }
+    .find-foot { gap: 8px 18px; }
+    .foot { flex-direction: column; gap: 8px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .reveal { opacity: 1; transform: none; }
+    .bar span { transition: none; }
   }
 </style>
 </head>
 <body>
-<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
 
-<header>
-  <div class="shell top">
-    <div class="brand">
-      <span class="mark">&#8988;</span>
-      <span class="name">STYX-LAB</span>
-      <span class="tag" data-i18n="brand.tag">security headers lab</span>
-    </div>
-    <div class="head-tools">
-      <nav id="primary-nav" aria-label="Primary">
-        <a href="#what" data-i18n="nav.what">what it is</a>
-        <a href="#pipeline" data-i18n="nav.pipeline">pipeline</a>
-        <a href="#honesty" data-i18n="nav.edges">edges</a>
-        <a href="https://github.com/raxwqx/STYX-LAB" data-i18n="nav.github">github</a>
-      </nav>
-      <div class="lang" id="lang-group" role="group" aria-label="Language">
-        <button type="button" data-lang="en" class="on" aria-pressed="true">EN</button>
-        <button type="button" data-lang="tr" aria-pressed="false">TR</button>
-      </div>
+<aside class="rail">
+  <div class="rail-brand">
+    <a class="brand" href="#top">
+      <span class="glyph">&#9670;</span>
+      <span class="word">STYX-LAB</span>
+    </a>
+    <p class="brand-sub" data-i18n="rail.sub">local security hq</p>
+    <div class="lang" id="lang-group" role="group" aria-label="Language">
+      <button type="button" data-lang="en" class="on" aria-pressed="true">EN</button>
+      <button type="button" data-lang="tr" aria-pressed="false">TR</button>
     </div>
   </div>
-</header>
 
-<main>
-  <section class="shell hero">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">local-first &middot; http security headers</span></p>
-      <h1 data-i18n-html="hero.h1">A security headers lab you can <em>read in one afternoon.</em></h1>
-      <p class="lede" data-i18n-html="hero.lede">STYX-LAB serves one page under three profiles, reads the headers it actually sends, grades every value, and writes the evidence to JSON and Markdown. Every request stays on <code>127.0.0.1</code>.</p>
-      <div class="cta">
-        <a class="btn" href="#pipeline" data-i18n="hero.cta1">See the pipeline</a>
-        <a class="btn ghost" href="https://github.com/raxwqx/STYX-LAB" data-i18n="hero.cta2">Source on GitHub</a>
+  <nav class="rail-nav" id="rail-nav" aria-label="Sections">
+    <a href="#what"><span class="n">01</span><span data-i18n="nav.what">what it is</span></a>
+    <a href="#loop"><span class="n">02</span><span data-i18n="nav.loop">the loop</span></a>
+    <a href="#headers"><span class="n">03</span><span data-i18n="nav.headers">the headers</span></a>
+    <a href="#findings"><span class="n">04</span><span data-i18n="nav.findings">the point</span></a>
+    <a href="#hunt"><span class="n">05</span><span data-i18n="nav.hunt">header hunt</span></a>
+    <a href="#edges"><span class="n">06</span><span data-i18n="nav.edges">edges</span></a>
+  </nav>
+
+  <div class="rail-foot">
+    <p class="loop"><span class="dot"></span><span data-i18n="rail.loop">loopback only</span></p>
+    <div class="rail-meter"><span id="rail-progress"></span></div>
+    <p class="rail-pct"><span id="rail-pct">00</span>%</p>
+  </div>
+</aside>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker"><span class="dot"></span><span data-i18n="hero.kicker">STYHQ // local security hq</span></p>
+        <h1 data-i18n-html="hero.h1">Serve the page.<br>Read the headers.<br><em>Grade the truth.</em></h1>
+        <p class="hero-lede" data-i18n-html="hero.lede">STYX-LAB is a local-first HTTP security headers laboratory. Three profiles, one loopback server, nine checks. It serves the page, reads what actually came back, and writes the evidence down.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#hunt" data-i18n="hero.cta1">Try the hunt</a>
+          <a class="btn line" href="https://github.com/raxwqx/STYX-LAB" data-i18n="hero.cta2">Source on GitHub</a>
+        </div>
+        <p class="hero-facts" data-i18n-html="hero.facts"><b>4</b> modules &middot; <b>51</b> tests &middot; <b>0</b> external hosts</p>
       </div>
-      <ul class="chips">
-        <li data-i18n="hero.chip1">no containers</li>
-        <li data-i18n="hero.chip2">no external targets</li>
-        <li data-i18n="hero.chip3">no hidden checks</li>
-      </ul>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 320 320" role="presentation">
-        <circle class="halo" cx="160" cy="160" r="118" fill="none" stroke="#f2e8d5" stroke-opacity="0.07" stroke-width="18"/>
-        <g class="frame">
-          <circle cx="160" cy="160" r="126" fill="none" stroke="#f2e8d5" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 9"/>
-        </g>
-        <g class="frame-rev">
-          <circle cx="160" cy="160" r="96" fill="none" stroke="#f2e8d5" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="1 7"/>
-        </g>
-        <g class="core">
-          <path d="M160 62 L248 160 L160 258 L72 160 Z" fill="#14243a" stroke="#f2e8d5" stroke-opacity="0.55" stroke-width="1.2"/>
-          <path d="M160 96 L218 160 L160 224 L102 160 Z" fill="#0b1421" stroke="#f2e8d5" stroke-opacity="0.28" stroke-width="1"/>
-          <path d="M160 128 L190 160 L160 192 L130 160 Z" fill="#f2e8d5" fill-opacity="0.9"/>
-          <path d="M160 62 L248 160" stroke="#f2e8d5" stroke-opacity="0.35" stroke-width="1"/>
-          <path d="M72 160 L160 258" stroke="#f2e8d5" stroke-opacity="0.2" stroke-width="1"/>
-        </g>
-        <g class="orbit">
-          <circle cx="160" cy="34" r="3" fill="#f2e8d5" fill-opacity="0.85"/>
-        </g>
-        <g class="orbit-2">
-          <circle cx="160" cy="292" r="2" fill="#f2e8d5" fill-opacity="0.5"/>
-        </g>
-      </svg>
+
+      <figure class="response">
+        <div class="scanline" aria-hidden="true"></div>
+        <div class="response-bar">
+          <span data-i18n="hero.respTitle">response / secure</span>
+          <span class="ok">200 OK</span>
+        </div>
+        <pre><span class="m">HTTP/1.0</span> 200 OK
+<span class="h">Server:</span> STYX-LAB/1.1.0
+<span class="h">Content-Security-Policy:</span> default-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;
+<span class="h">X-Content-Type-Options:</span> nosniff
+<span class="h">Referrer-Policy:</span> strict-origin-when-cross-origin
+<span class="h">Permissions-Policy:</span> camera=(), microphone=(), geolocation=()
+<span class="h">X-Frame-Options:</span> DENY
+<span class="h">Cache-Control:</span> no-store</pre>
+        <figcaption data-i18n="hero.respNote">the header values the secure profile actually sends</figcaption>
+        <div class="stamp" data-i18n-html="hero.stamp"><b>0</b> findings</div>
+      </figure>
     </div>
   </section>
 
-  <section class="shell band" id="what">
-    <div class="band-head reveal">
-      <p class="eyebrow"><span class="dot"></span><span data-i18n="what.eyebrow">01 / what it is</span></p>
-      <h2 data-i18n="what.h2">Three profiles. Nine checks. One honest report.</h2>
-      <p data-i18n="what.p">It is a from-scratch HTTP security headers laboratory: the whole loop &mdash; profile, server, checks, grading, report &mdash; fits in four Python modules you can audit.</p>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span class="ticker-set" data-i18n-html="ticker.set">&#9670; nine checks <span>&#9670;</span> eight findings on weak <span>&#9670;</span> 51 tests <span>&#9670;</span> one loopback server <span>&#9670;</span> zero external hosts <span>&#9670;</span></span>
+      <span class="ticker-set" data-i18n-html="ticker.set" aria-hidden="true">&#9670; nine checks <span>&#9670;</span> eight findings on weak <span>&#9670;</span> 51 tests <span>&#9670;</span> one loopback server <span>&#9670;</span> zero external hosts <span>&#9670;</span></span>
     </div>
+  </div>
 
-    <div class="cards">
-      <article class="card reveal">
-        <span class="n">01</span>
-        <h3 data-i18n="card1.t">Serve</h3>
-        <p data-i18n-html="card1.p">The same page under three profiles. <b>baseline</b> sends none of the five headers, <b>secure</b> sends training values, and <b>weak</b> sends values that are deliberately wrong.</p>
-      </article>
-      <article class="card reveal">
-        <span class="n">02</span>
-        <h3 data-i18n="card2.t">Inspect</h3>
-        <p data-i18n="card2.p">The report reads the live response over loopback, not the config file. Nine checks compare what the profile declared with what the server actually sent.</p>
-      </article>
-      <article class="card reveal">
-        <span class="n">03</span>
-        <h3 data-i18n="card3.t">Grade &amp; report</h3>
-        <p data-i18n-html="card3.p">A second pass grades each value. JSON for machines, Markdown for people, both written before the <b>--fail-on</b> gate decides the exit status.</p>
-      </article>
-    </div>
+  <section class="section" id="what">
+    <div class="wrap section-grid">
+      <header class="sec-head reveal">
+        <span class="sec-num">01</span>
+        <div>
+          <p class="sec-kicker" data-i18n="what.kicker">what it is</p>
+          <h2 data-i18n="what.h2">A small lab with a narrow claim.</h2>
+        </div>
+      </header>
+      <div class="sec-body reveal">
+        <p class="lead" data-i18n="what.lede">It does one thing end to end: serve a page under three profiles, read the headers that actually came back, grade every value, and write JSON and Markdown evidence.</p>
 
-    <div class="stats reveal">
-      <div class="stat"><b data-count="4">4</b><span data-i18n="stat1.l">python modules</span></div>
-      <div class="stat"><b data-count="51">51</b><span data-i18n="stat2.l">tests</span></div>
-      <div class="stat"><b data-count="5">5</b><span data-i18n="stat3.l">headers</span></div>
-      <div class="stat"><b data-count="0">0</b><span data-i18n="stat4.l">external hosts</span></div>
-    </div>
-  </section>
+        <div class="ledger">
+          <article>
+            <span class="n">01</span>
+            <h3 data-i18n="what.p1t">Serve</h3>
+            <p data-i18n-html="what.p1"><b>baseline</b> sends none of the five headers, <b>secure</b> sends training values, and <b>weak</b> sends values that are deliberately wrong. The same handler reads whichever mapping it started with.</p>
+          </article>
+          <article>
+            <span class="n">02</span>
+            <h3 data-i18n="what.p2t">Inspect</h3>
+            <p data-i18n="what.p2">The report asks the running server for its headers, then compares what came back with what the profile declared. Nine exact-match checks, all local.</p>
+          </article>
+          <article>
+            <span class="n">03</span>
+            <h3 data-i18n="what.p3t">Grade &amp; report</h3>
+            <p data-i18n-html="what.p3">A second pass grades each value. JSON for machines, Markdown for people, both written before the <b>--fail-on</b> gate decides the exit status.</p>
+          </article>
+        </div>
 
-  <section class="shell callout reveal">
-    <p class="eyebrow"><span class="dot"></span><span data-i18n="point.eyebrow">02 / the point</span></p>
-    <h2 data-i18n="point.h2">PASS does not mean secure.</h2>
-    <p data-i18n-html="point.p">The weak profile passes all nine checks &mdash; every header is present &mdash; and still produces eight findings. Presence is not quality; the grader asks whether the declared values are safe. <code>--fail-on medium</code> turns that into exit code 1, and the reports are written anyway.</p>
-    <div class="severity">
-      <span class="high" data-i18n="sev.high">1 HIGH</span>
-      <span data-i18n="sev.med">5 MEDIUM</span>
-      <span data-i18n="sev.low">2 LOW</span>
-    </div>
-  </section>
-
-  <section class="shell band" id="pipeline">
-    <div class="band-head reveal">
-      <p class="eyebrow"><span class="dot"></span><span data-i18n="pipe.eyebrow">03 / the pipeline</span></p>
-      <h2 data-i18n="pipe.h2">Five stages, end to end.</h2>
-      <p data-i18n-html="pipe.p">Click a stage to read the code that runs it. Every snippet is pulled from the module with <code>inspect</code>, so the page cannot drift from the code.</p>
-    </div>
-
-    <section class="flow reveal" id="flow" role="tablist" aria-label="Pipeline stages"></section>
-
-    <section class="panel reveal" id="panel" role="tabpanel" aria-live="polite">
-      <div class="panel-head">
-        <span class="path" id="path"></span>
-        <span class="lines" id="lines"></span>
-        <button type="button" class="ghost" id="copy-code" data-i18n="copy.code">copy code</button>
+        <blockquote data-i18n="what.quote">The point is not to compete with a production scanner. The point is that the whole loop fits in four modules, and you can audit all of it.</blockquote>
       </div>
-      <div class="panel-body">
-        <h3 id="title"></h3>
-        <p id="blurb"></p>
-        <div class="cmd">
-          <span class="prompt">$</span>
-          <code id="cmd"></code>
-          <button type="button" class="ghost" id="copy-cmd" data-i18n="copy.cmd">copy</button>
+    </div>
+  </section>
+
+  <section class="section" id="loop">
+    <div class="wrap section-grid">
+      <header class="sec-head reveal">
+        <span class="sec-num">02</span>
+        <div>
+          <p class="sec-kicker" data-i18n="loop.kicker">the loop</p>
+          <h2 data-i18n="loop.h2">Five stages, one direction.</h2>
+        </div>
+      </header>
+      <div class="sec-body reveal">
+        <p class="lead" data-i18n-html="loop.lede">Click a stage to read the code that runs it. Every snippet is pulled from the module with <code>inspect</code>; the page is generated, not handwritten.</p>
+
+        <div class="pipeline">
+          <div class="stage-index" id="stage-list" role="tablist" aria-label="Pipeline stages"></div>
+          <section class="code-pane" id="code-pane" role="tabpanel" aria-live="polite">
+            <div class="pane-head">
+              <span class="path" id="path"></span>
+              <span class="lines" id="lines"></span>
+              <button type="button" class="ghost" id="copy-code" data-i18n="copy.code">copy code</button>
+            </div>
+            <div class="pane-body">
+              <h3 id="title"></h3>
+              <p id="blurb"></p>
+              <div class="cmd">
+                <span class="prompt">$</span>
+                <code id="cmd"></code>
+                <button type="button" class="ghost" id="copy-cmd" data-i18n="copy.cmd">copy</button>
+              </div>
+            </div>
+            <pre><code id="code"></code></pre>
+          </section>
         </div>
       </div>
-      <pre><code id="code"></code></pre>
-    </section>
-  </section>
-
-  <section class="shell band" id="honesty">
-    <div class="band-head reveal">
-      <p class="eyebrow"><span class="dot"></span><span data-i18n="edges.eyebrow">04 / what it is not</span></p>
-      <h2 data-i18n="edges.h2">The edges, written down.</h2>
-      <p data-i18n="edges.p">A tool that hides its limits cannot be trusted in the middle. This is the complete list.</p>
     </div>
-    <ul class="nots reveal">
-      <li><span class="no">01</span><div><b data-i18n="edge1.b">No external scanning.</b><span data-i18n="edge1.s">The server binds to 127.0.0.1 and no hostnames are resolved.</span></div></li>
-      <li><span class="no">02</span><div><b data-i18n="edge2.b">No production audit.</b><span data-i18n="edge2.s">A PASS describes the lab, not a real application.</span></div></li>
-      <li><span class="no">03</span><div><b data-i18n="edge3.b">No framework.</b><span data-i18n="edge3.s">No authentication, TLS, or application logic.</span></div></li>
-      <li><span class="no">04</span><div><b data-i18n="edge4.b">No safe weak profile.</b><span data-i18n="edge4.s">It is intentionally vulnerable &mdash; never deploy it.</span></div></li>
-    </ul>
   </section>
-</main>
 
-<footer class="shell">
-  <span><span class="ok">&#9679;</span> <span data-i18n="foot.left">loopback only &middot; no external hosts contacted</span></span>
-  <span data-i18n-html="foot.right">MIT &middot; 51 tests &middot; Python 3.11&ndash;3.13 &middot; <a href="https://github.com/raxwqx/STYX-LAB">source</a></span>
-</footer>
+  <div class="band-cream">
+    <section class="section" id="headers">
+      <div class="wrap section-grid">
+        <header class="sec-head reveal">
+          <span class="sec-num">03</span>
+          <div>
+            <p class="sec-kicker" data-i18n="heads.kicker">the five headers</p>
+            <h2 data-i18n="heads.h2">Same page. Three answers.</h2>
+          </div>
+        </header>
+        <div class="sec-body reveal">
+          <p class="lead" data-i18n="heads.lede">The values the lab actually sends. The weak column is teaching material, never a deployment template.</p>
+
+          <div class="table-wrap">
+            <table class="header-table">
+              <thead>
+                <tr>
+                  <th data-i18n="heads.th1">header</th>
+                  <th data-i18n="heads.th2">secure profile</th>
+                  <th data-i18n="heads.th3">weak profile</th>
+                </tr>
+              </thead>
+              <tbody>
+<tr><td class="hname"><code>Content-Security-Policy</code></td><td class="hval"><code>default-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;</code></td><td class="hval"><code>default-src * &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27;; object-src *</code><span class="sev high" data-sev="HIGH">HIGH</span></td></tr>
+<tr><td class="hname"><code>X-Content-Type-Options</code></td><td class="hval"><code>nosniff</code></td><td class="hval"><code>sniff</code><span class="sev low" data-sev="LOW">LOW</span></td></tr>
+<tr><td class="hname"><code>Referrer-Policy</code></td><td class="hval"><code>strict-origin-when-cross-origin</code></td><td class="hval"><code>unsafe-url</code><span class="sev medium" data-sev="MEDIUM">MEDIUM</span></td></tr>
+<tr><td class="hname"><code>Permissions-Policy</code></td><td class="hval"><code>camera=(), microphone=(), geolocation=()</code></td><td class="hval"><code>camera=*, microphone=*, geolocation=*</code><span class="sev medium" data-sev="MEDIUM">MEDIUM</span></td></tr>
+<tr><td class="hname"><code>X-Frame-Options</code></td><td class="hval"><code>DENY</code></td><td class="hval"><code>ALLOWALL</code><span class="sev medium" data-sev="MEDIUM">MEDIUM</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note" data-i18n-html="heads.note">All three profiles also send <code>Cache-Control: no-store</code>.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="section" id="findings">
+    <div class="wrap section-grid">
+      <header class="sec-head reveal">
+        <span class="sec-num">04</span>
+        <div>
+          <p class="sec-kicker" data-i18n="find.kicker">the point</p>
+          <h2 data-i18n-html="find.h2">PASS is not <em>a promise.</em></h2>
+        </div>
+      </header>
+      <div class="sec-body reveal">
+        <div class="findings-grid">
+          <div>
+            <p class="claim" data-i18n-html="find.claim">Presence is not <em>safety.</em></p>
+            <p class="find-lede" data-i18n="find.lede">The weak profile passes all nine checks &mdash; every header is present &mdash; and still produces eight findings. The grader asks whether the declared values are safe.</p>
+          </div>
+          <div class="sev-bars">
+            <div class="sev-row"><span data-i18n="sev.high">HIGH</span><div class="bar"><span data-bar="HIGH"></span></div><b data-count-sev="HIGH">1</b></div>
+            <div class="sev-row"><span data-i18n="sev.medium">MEDIUM</span><div class="bar"><span data-bar="MEDIUM"></span></div><b data-count-sev="MEDIUM">5</b></div>
+            <div class="sev-row"><span data-i18n="sev.low">LOW</span><div class="bar"><span data-bar="LOW"></span></div><b data-count-sev="LOW">2</b></div>
+          </div>
+        </div>
+        <div class="find-foot">
+          <span><b data-total>8</b> <span data-i18n="find.total">findings on the weak profile</span></span>
+          <span data-i18n-html="find.note"><code>--fail-on medium</code> exits 1 on this profile, and both reports are written anyway.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="hunt">
+    <div class="wrap section-grid">
+      <header class="sec-head reveal">
+        <span class="sec-num">05</span>
+        <div>
+          <p class="sec-kicker" data-i18n="hunt.kicker">header hunt</p>
+          <h2 data-i18n="hunt.h2">You are the grader now.</h2>
+        </div>
+      </header>
+      <div class="sec-body reveal">
+        <p class="lead" data-i18n="hunt.lede">Six headers from the lab's own profiles. Call the highest severity each one would produce before the report does.</p>
+
+        <div class="bench" id="bench">
+          <div class="bench-scan" aria-hidden="true"></div>
+          <div class="bench-bar">
+            <span class="title" data-i18n="hunt.bar">header hunt</span>
+            <span><span data-i18n="hunt.round">round</span> <b id="hunt-progress">01 / 06</b></span>
+            <span class="spacer"></span>
+            <span><span data-i18n="hunt.score">score</span> <b id="hunt-score">00</b></span>
+          </div>
+
+          <div class="bench-body" id="hunt-play">
+            <div class="specimen">
+              <p class="spec-meta"><span class="profile" id="hunt-profile">weak profile</span><span id="hunt-header">Content-Security-Policy</span></p>
+              <p class="spec-name" id="hunt-name">Content-Security-Policy</p>
+              <p class="spec-value" id="hunt-value">default-src * 'unsafe-inline' 'unsafe-eval'; object-src *</p>
+            </div>
+            <p class="hunt-q" data-i18n="hunt.q">Highest severity?</p>
+            <div class="answers" id="hunt-answers">
+              <button type="button" data-answer="HIGH"><span class="ans-label">HIGH</span><span class="key">1</span></button>
+              <button type="button" data-answer="MEDIUM"><span class="ans-label">MEDIUM</span><span class="key">2</span></button>
+              <button type="button" data-answer="LOW"><span class="ans-label">LOW</span><span class="key">3</span></button>
+              <button type="button" data-answer="NONE"><span class="ans-label">NONE</span><span class="key">4</span></button>
+            </div>
+            <div class="feedback" id="hunt-feedback" aria-live="polite"></div>
+            <div class="hunt-actions">
+              <button type="button" class="btn small" id="hunt-next" hidden data-i18n="hunt.next">Next header</button>
+            </div>
+          </div>
+
+          <div class="bench-body hunt-result" id="hunt-result" hidden>
+            <p class="result-kicker" data-i18n="hunt.done">session complete</p>
+            <p class="result-score"><span id="result-score">0</span><span> / <span id="result-total">6</span></span></p>
+            <p class="result-note" data-i18n="hunt.result">correct decisions</p>
+            <button type="button" class="btn small" id="hunt-reset" data-i18n="hunt.reset">Play again</button>
+            <p class="result-run"><span data-i18n="hunt.run">Run it for real:</span> <code>python3 -m lab.report --port 8767 --fail-on medium</code></p>
+          </div>
+        </div>
+
+        <p class="bench-note" data-i18n="hunt.note">Rounds and verdicts are computed from lab.headers.analyze() when this page is built. Finding text is the CLI's own English output.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="edges">
+    <div class="wrap section-grid">
+      <header class="sec-head reveal">
+        <span class="sec-num">06</span>
+        <div>
+          <p class="sec-kicker" data-i18n="edge.kicker">edges</p>
+          <h2 data-i18n="edge.h2">The limits are part of the tool.</h2>
+        </div>
+      </header>
+      <div class="sec-body reveal">
+        <p class="lead" data-i18n="edge.lede">A tool that hides its limits cannot be trusted in the middle. This is the complete list.</p>
+        <ul class="edges">
+          <li><span class="n">01</span><div><b data-i18n="edge1.b">No external scanning.</b><span data-i18n="edge1.s">The server binds to 127.0.0.1 and no hostnames are resolved.</span></div></li>
+          <li><span class="n">02</span><div><b data-i18n="edge2.b">No production audit.</b><span data-i18n="edge2.s">A PASS describes the lab, not a real application.</span></div></li>
+          <li><span class="n">03</span><div><b data-i18n="edge3.b">No framework.</b><span data-i18n="edge3.s">No authentication, TLS, or application logic.</span></div></li>
+          <li><span class="n">04</span><div><b data-i18n="edge4.b">No safe weak profile.</b><span data-i18n="edge4.s">It is intentionally vulnerable &mdash; never deploy it.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="wrap foot">
+    <span><span class="mark">&#9670;</span> STYX-LAB &middot; MIT</span>
+    <span data-i18n="foot.mid">loopback only &middot; 51 tests &middot; Python 3.11&ndash;3.13</span>
+    <a href="https://github.com/raxwqx/STYX-LAB" data-i18n="foot.source">source</a>
+  </footer>
+</main>
 
 <script id="stage-data" type="application/json">[
   {
@@ -875,54 +1295,220 @@
     "code": "def to_markdown(report):\n    lines = [\n        \"# STYX-LAB Local Security Assessment\",\n        \"\",\n        f\"- **Result:** `{report.get('status', 'unknown').upper()}`\",\n        f\"- **Version:** `{report.get('version', VERSION)}`\",\n        f\"- **Created (UTC):** `{report.get('created_at', 'unknown')}`\",\n        f\"- **Target:** `{report.get('target', 'unknown')}`\",\n        f\"- **Profile:** `{report.get('profile', 'unavailable')}`\",\n        f\"- **Scope:** {report.get('scope', 'local only')}\",\n        f\"- **Interpretation:** {report.get('interpretation', 'This report covers only the listed checks.')}\",\n        \"\",\n        \"## Checks\",\n        \"\",\n        \"| Check | Result | Evidence |\",\n        \"|---|---|---|\",\n    ]\n    for check in report.get(\"checks\", []):\n        detail = str(check.get(\"detail\", \"\")).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n        lines.append(f\"| `{check.get('id', 'unknown')}` | **{check.get('status', 'unknown').upper()}** | {detail} |\")\n\n    findings = report.get(\"findings\") or []\n    lines.extend([\"\", \"## Header Findings\", \"\"])\n    if findings:\n        lines.extend([\n            \"| Severity | Header | Finding | Remediation |\",\n            \"|---|---|---|---|\",\n        ])\n        for finding in findings:\n            severity = str(finding.get(\"severity\", \"INFO\")).upper()\n            header = str(finding.get(\"header\", \"\")).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n            message = str(finding.get(\"message\", \"\")).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n            remediation = str(finding.get(\"remediation\", \"\")).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n            lines.append(f\"| **{severity}** | {header} | {message} | {remediation} |\")\n    else:\n        lines.append(\"No header quality findings were produced.\")\n\n    if report.get(\"summary\"):\n        summary = report[\"summary\"]\n        lines.extend([\n            \"\",\n            \"## Summary\",\n            \"\",\n            f\"- Total checks: {summary['total']}\",\n            f\"- Passed: {summary['passed']}\",\n            f\"- Failed: {summary['failed']}\",\n        ])\n    if report.get(\"finding_summary\"):\n        finding_summary = report[\"finding_summary\"]\n        lines.extend([\n            f\"- Header findings: {finding_summary.get('total', 0)}\",\n            \"- By severity: \"\n            + \", \".join(\n                f\"{severity} {finding_summary.get(severity, 0)}\"\n                for severity in (\"CRITICAL\", \"HIGH\", \"MEDIUM\", \"LOW\", \"INFO\")\n            ),\n        ])\n    if report.get(\"fail_on\"):\n        lines.append(f\"- Fail-on threshold: `{report['fail_on']}`\")\n    if report.get(\"error\"):\n        lines.extend([\"\", \"## Error\", \"\", report[\"error\"]])\n    lines.extend([\n        \"\",\n        \"> This report is a local training check, not a full security audit.\",\n        \"> Review the application, test environment, and policies before making deployment decisions.\",\n        \"\",\n    ])\n    return \"\\n\".join(lines)\n\n\ndef write_reports(report, output_dir=Path(\"reports\")):\n    output_dir = Path(output_dir)\n    output_dir.mkdir(parents=True, exist_ok=True)\n    json_path = output_dir / \"latest-assessment.json\"\n    md_path = output_dir / \"latest-assessment.md\"\n    json_path.write_text(json.dumps(report, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n    md_path.write_text(to_markdown(report), encoding=\"utf-8\")\n    return json_path, md_path"
   }
 ]</script>
+<script id="game-data" type="application/json">{
+  "rounds": [
+    {
+      "profile": "weak",
+      "header": "Content-Security-Policy",
+      "value": "default-src * 'unsafe-inline' 'unsafe-eval'; object-src *",
+      "severity": "HIGH",
+      "findings": [
+        {
+          "id": "csp-wildcard",
+          "severity": "HIGH",
+          "message": "CSP allows every source (*) in default-src, object-src"
+        },
+        {
+          "id": "csp-unsafe-inline",
+          "severity": "MEDIUM",
+          "message": "CSP permits 'unsafe-inline' scripts or styles"
+        },
+        {
+          "id": "csp-unsafe-eval",
+          "severity": "MEDIUM",
+          "message": "CSP permits 'unsafe-eval'"
+        },
+        {
+          "id": "csp-frame-ancestors",
+          "severity": "LOW",
+          "message": "CSP has no frame-ancestors directive"
+        }
+      ]
+    },
+    {
+      "profile": "weak",
+      "header": "X-Frame-Options",
+      "value": "ALLOWALL",
+      "severity": "MEDIUM",
+      "findings": [
+        {
+          "id": "x-frame-options-value",
+          "severity": "MEDIUM",
+          "message": "X-Frame-Options has an invalid value: 'ALLOWALL'"
+        }
+      ]
+    },
+    {
+      "profile": "weak",
+      "header": "Referrer-Policy",
+      "value": "unsafe-url",
+      "severity": "MEDIUM",
+      "findings": [
+        {
+          "id": "referrer-policy-unsafe-url",
+          "severity": "MEDIUM",
+          "message": "Referrer-Policy uses unsafe-url and leaks full URLs"
+        }
+      ]
+    },
+    {
+      "profile": "weak",
+      "header": "X-Content-Type-Options",
+      "value": "sniff",
+      "severity": "LOW",
+      "findings": [
+        {
+          "id": "x-content-type-options-value",
+          "severity": "LOW",
+          "message": "X-Content-Type-Options is 'sniff', not 'nosniff'"
+        }
+      ]
+    },
+    {
+      "profile": "weak",
+      "header": "Permissions-Policy",
+      "value": "camera=*, microphone=*, geolocation=*",
+      "severity": "MEDIUM",
+      "findings": [
+        {
+          "id": "permissions-policy-wildcard",
+          "severity": "MEDIUM",
+          "message": "Permissions-Policy grants features to every origin (*)"
+        }
+      ]
+    },
+    {
+      "profile": "secure",
+      "header": "Referrer-Policy",
+      "value": "strict-origin-when-cross-origin",
+      "severity": "NONE",
+      "findings": []
+    }
+  ],
+  "headers": [
+    {
+      "name": "Content-Security-Policy",
+      "secure": "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "weak": "default-src * 'unsafe-inline' 'unsafe-eval'; object-src *",
+      "severity": "HIGH"
+    },
+    {
+      "name": "X-Content-Type-Options",
+      "secure": "nosniff",
+      "weak": "sniff",
+      "severity": "LOW"
+    },
+    {
+      "name": "Referrer-Policy",
+      "secure": "strict-origin-when-cross-origin",
+      "weak": "unsafe-url",
+      "severity": "MEDIUM"
+    },
+    {
+      "name": "Permissions-Policy",
+      "secure": "camera=(), microphone=(), geolocation=()",
+      "weak": "camera=*, microphone=*, geolocation=*",
+      "severity": "MEDIUM"
+    },
+    {
+      "name": "X-Frame-Options",
+      "secure": "DENY",
+      "weak": "ALLOWALL",
+      "severity": "MEDIUM"
+    }
+  ],
+  "summary": {
+    "HIGH": 1,
+    "MEDIUM": 5,
+    "LOW": 2,
+    "total": 8
+  },
+  "secure_findings": 0
+}</script>
 <script>
   const TR = {
+    "rail.sub": "yerel güvenlik merkezi",
+    "rail.loop": "yalnızca loopback",
     "nav.what": "nedir",
-    "nav.pipeline": "akış",
+    "nav.loop": "döngü",
+    "nav.headers": "başlıklar",
+    "nav.findings": "asıl nokta",
+    "nav.hunt": "başlık avı",
     "nav.edges": "sınırlar",
-    "nav.github": "github",
-    "brand.tag": "güvenlik başlıkları labı",
 
-    "hero.eyebrow": "yerel odaklı · http güvenlik başlıkları",
-    "hero.h1": "Bir öğleden sonrada <em>okuyabileceğiniz</em> bir güvenlik başlıkları laboratuvarı.",
-    "hero.lede": "STYX-LAB aynı sayfayı üç profilde sunar, gerçekten gönderdiği başlıkları okur, her değeri derecelendirir ve kanıtı JSON ile Markdown olarak yazar. Her istek <code>127.0.0.1</code> üzerinde kalır.",
-    "hero.cta1": "Akışı gör",
+    "hero.kicker": "STYHQ // yerel güvenlik merkezi",
+    "hero.h1": "Sayfayı sun.<br>Başlıkları oku.<br><em>Gerçeği derecelendir.</em>",
+    "hero.lede": "STYX-LAB yerel odaklı bir HTTP güvenlik başlıkları laboratuvarı. Üç profil, tek loopback sunucusu, dokuz kontrol. Sayfayı sunar, gerçekten döneni okur ve kanıtı yazıya döker.",
+    "hero.cta1": "Avı dene",
     "hero.cta2": "GitHub'da kaynak",
-    "hero.chip1": "container yok",
-    "hero.chip2": "dış hedef yok",
-    "hero.chip3": "gizli kontrol yok",
+    "hero.facts": "<b>4</b> modül &middot; <b>51</b> test &middot; <b>0</b> dış host",
+    "hero.respTitle": "yanıt / secure",
+    "hero.respNote": "secure profilinin gerçekten gönderdiği başlık değerleri",
+    "hero.stamp": "<b>0</b> bulgu",
+    "ticker.set": "◆ dokuz kontrol <span>◆</span> weak profilde sekiz bulgu <span>◆</span> 51 test <span>◆</span> tek loopback sunucusu <span>◆</span> sıfır dış host <span>◆</span>",
 
-    "what.eyebrow": "01 / nedir",
-    "what.h2": "Üç profil. Dokuz kontrol. Tek dürüst rapor.",
-    "what.p": "Sıfırdan yazılmış bir HTTP güvenlik başlıkları laboratuvarı: profil, sunucu, kontroller, derecelendirme ve rapor — tüm döngü denetleyebileceğiniz dört Python modülüne sığar.",
-    "card1.t": "Sun",
-    "card1.p": "Aynı sayfa üç profilde. <b>baseline</b> beş başlığın hiçbirini göndermez, <b>secure</b> eğitim değerlerini gönderir, <b>weak</b> ise bilerek yanlış değerler gönderir.",
-    "card2.t": "İncele",
-    "card2.p": "Rapor, yapılandırma dosyasını değil loopback üzerindeki canlı yanıtı okur. Dokuz kontrol, profilin bildirdiği değerle sunucunun gerçekten gönderdiğini karşılaştırır.",
-    "card3.t": "Derecelendir ve raporla",
-    "card3.p": "İkinci geçiş her değeri derecelendirir. Makineler için JSON, insanlar için Markdown; ikisi de <b>--fail-on</b> kapısı çıkış koduna karar vermeden önce yazılır.",
-    "stat1.l": "python modülü",
-    "stat2.l": "test",
-    "stat3.l": "başlık",
-    "stat4.l": "dış host",
+    "what.kicker": "nedir",
+    "what.h2": "Dar bir iddiası olan küçük bir laboratuvar.",
+    "what.lede": "Tek bir işi baştan sona yapar: aynı sayfayı üç profilde sunar, gerçekten dönen başlıkları okur, her değeri derecelendirir ve kanıtı JSON ile Markdown olarak yazar.",
+    "what.p1t": "Sun",
+    "what.p1": "<b>baseline</b> beş başlığın hiçbirini göndermez, <b>secure</b> eğitim değerlerini gönderir, <b>weak</b> ise bilerek yanlış değerler gönderir. Aynı işleyici hangi eşlemeyle başlatıldıysa onu okur.",
+    "what.p2t": "İncele",
+    "what.p2": "Rapor çalışan sunucudan başlıklarını ister, sonra dönen değeri profilin bildirdiğiyle karşılaştırır. Dokuz tam eşleşme kontrolü, hepsi yerel.",
+    "what.p3t": "Derecelendir ve raporla",
+    "what.p3": "İkinci geçiş her değeri derecelendirir. Makineler için JSON, insanlar için Markdown; ikisi de <b>--fail-on</b> kapısı çıkış koduna karar vermeden önce yazılır.",
+    "what.quote": "Amaç üretim sınıfı bir tarayıcıyla yarışmak değil. Amaç, tüm döngünün dört modüle sığması ve hepsini denetleyebilmeniz.",
 
-    "point.eyebrow": "02 / asıl nokta",
-    "point.h2": "PASS güvenli demek değildir.",
-    "point.p": "<code>weak</code> profili dokuz kontrolün hepsinden geçer — her başlık mevcuttur — ve yine de sekiz bulgu üretir. Varlık, kalite değildir; derecelendirici bildirilen değerlerin güvenli olup olmadığını sorar. <code>--fail-on medium</code> bunu çıkış kodu 1'e çevirir ve raporlar yine de yazılır.",
-    "sev.high": "1 YÜKSEK",
-    "sev.med": "5 ORTA",
-    "sev.low": "2 DÜŞÜK",
-
-    "pipe.eyebrow": "03 / akış",
-    "pipe.h2": "Beş aşama, baştan sona.",
-    "pipe.p": "Kodu okumak için bir aşamaya tıklayın. Her parça modülden <code>inspect</code> ile çekilir; sayfa koddan kopamaz.",
+    "loop.kicker": "döngü",
+    "loop.h2": "Beş aşama, tek yön.",
+    "loop.lede": "Kodu okumak için bir aşamaya tıklayın. Her parça modülden <code>inspect</code> ile çekilir; sayfa elle değil, üretilerek yazılır.",
     "copy.code": "kodu kopyala",
     "copy.cmd": "kopyala",
     "copy.copied": "kopyalandı",
 
-    "edges.eyebrow": "04 / ne değildir",
-    "edges.h2": "Sınırlar, yazıya dökülmüş.",
-    "edges.p": "Sınırlarını saklayan bir araca ortasında güvenilmez. Bu, tam liste.",
+    "heads.kicker": "beş başlık",
+    "heads.h2": "Aynı sayfa. Üç cevap.",
+    "heads.lede": "Laboratuvarın gerçekten gönderdiği değerler. weak sütunu eğitim malzemesidir, asla dağıtım şablonu değil.",
+    "heads.th1": "başlık",
+    "heads.th2": "secure profil",
+    "heads.th3": "weak profil",
+    "heads.note": "Üç profil de ayrıca <code>Cache-Control: no-store</code> gönderir.",
+
+    "find.kicker": "asıl nokta",
+    "find.h2": "PASS bir <em>garanti değildir.</em>",
+    "find.claim": "Varlık, <em>güvenlik değildir.</em>",
+    "find.lede": "weak profili dokuz kontrolün hepsinden geçer — her başlık mevcuttur — ve yine de sekiz bulgu üretir. Derecelendirici bildirilen değerlerin güvenli olup olmadığını sorar.",
+    "find.total": "weak profildeki bulgu",
+    "find.note": "<code>--fail-on medium</code> bu profilde 1 ile çıkar; iki rapor yine de yazılır.",
+    "sev.high": "YÜKSEK",
+    "sev.medium": "ORTA",
+    "sev.low": "DÜŞÜK",
+    "sev.none": "YOK",
+
+    "hunt.kicker": "başlık avı",
+    "hunt.h2": "Artık derecelendirici sensin.",
+    "hunt.lede": "Laboratuvarın kendi profillerinden altı başlık. Rapordan önce her birinin üreteceği en yüksek önem derecesini tahmin et.",
+    "hunt.bar": "başlık avı",
+    "hunt.round": "tur",
+    "hunt.score": "skor",
+    "hunt.q": "En yüksek önem derecesi?",
+    "hunt.missing": "gönderilmedi",
+    "hunt.correct": "Doğru.",
+    "hunt.wrong": "Tam değil — derecelendirici diyor ki",
+    "hunt.nofindings": "Derecelendirici sessiz: bulgu yok.",
+    "hunt.next": "Sıradaki başlık",
+    "hunt.finish": "Skoru gör",
+    "hunt.done": "oturum tamam",
+    "hunt.result": "doğru karar",
+    "hunt.reset": "Tekrar oyna",
+    "hunt.run": "Gerçekten çalıştır:",
+    "hunt.note": "Turlar ve kararlar bu sayfa üretilirken lab.headers.analyze() ile hesaplanır. Bulgu metinleri bu sayfa için Türkçeleştirilir; derecelendirme CLI'nin kendi çıktısıdır.",
+    "profile.weak": "weak profili",
+    "profile.secure": "secure profili",
+    "profile.baseline": "baseline profili",
+
+    "edge.kicker": "sınırlar",
+    "edge.h2": "Sınırlar aracın parçasıdır.",
+    "edge.lede": "Sınırlarını saklayan bir araca ortasında güvenilmez. Bu, tam liste.",
     "edge1.b": "Dış tarama yok.",
     "edge1.s": "Sunucu 127.0.0.1'e bağlanır ve hiçbir ana bilgisayar adı çözülmez.",
     "edge2.b": "Üretim denetimi yok.",
@@ -932,37 +1518,83 @@
     "edge4.b": "Güvenli weak profili yok.",
     "edge4.s": "Bilerek güvensizdir — asla dağıtmayın.",
 
-    "foot.left": "yalnızca loopback · dış host ile iletişim yok",
-    "foot.right": "MIT · 51 test · Python 3.11–3.13 · <a href=\"https://github.com/raxwqx/STYX-LAB\">kaynak</a>"
+    "foot.mid": "yalnızca loopback · 51 test · Python 3.11–3.13",
+    "foot.source": "kaynak"
   };
 
   const TITLES = {
     en: [
-      "STYX-LAB — local-first HTTP security headers lab",
-      "STYX-LAB serves one page under three profiles, reads the headers it actually sends, grades every value, and writes JSON and Markdown evidence. Loopback only."
+      "STYX-LAB — a local HTTP security headers lab",
+      "STYX-LAB serves one page under three profiles, reads the headers that actually came back, grades every value, and writes JSON and Markdown evidence. Loopback only."
     ],
     tr: [
-      "STYX-LAB — yerel odaklı HTTP güvenlik başlıkları laboratuvarı",
-      "STYX-LAB aynı sayfayı üç profilde sunar, gerçekten gönderdiği başlıkları okur, her değeri derecelendirir ve kanıtı JSON ile Markdown olarak yazar. Her istek 127.0.0.1 üzerinde kalır."
+      "STYX-LAB — yerel HTTP güvenlik başlıkları laboratuvarı",
+      "STYX-LAB aynı sayfayı üç profilde sunar, gerçekten dönen başlıkları okur, her değeri derecelendirir ve kanıtı JSON ile Markdown olarak yazar. Yalnızca loopback."
     ]
   };
 
-  const COPY_EN = { "copy.code": "copy code", "copy.cmd": "copy", "copy.copied": "copied" };
+  const EN = {
+    "copy.code": "copy code",
+    "copy.cmd": "copy",
+    "copy.copied": "copied",
+    "sev.high": "HIGH",
+    "sev.medium": "MEDIUM",
+    "sev.low": "LOW",
+    "sev.none": "NONE",
+    "profile.weak": "weak profile",
+    "profile.secure": "secure profile",
+    "profile.baseline": "baseline profile",
+    "hunt.missing": "not sent",
+    "hunt.correct": "Correct.",
+    "hunt.wrong": "Not quite — the grader says",
+    "hunt.nofindings": "The grader stays quiet: no findings.",
+    "hunt.next": "Next header",
+    "hunt.finish": "See the score"
+  };
+
+  const FINDING_TR = {
+    "csp-wildcard": "CSP, default-src veya object-src içinde her kaynağa (*) izin veriyor",
+    "csp-unsafe-inline": "CSP, 'unsafe-inline' betiklere veya stillere izin veriyor",
+    "csp-unsafe-eval": "CSP, 'unsafe-eval' kullanımına izin veriyor",
+    "csp-frame-ancestors": "CSP'de frame-ancestors yönergesi yok",
+    "x-frame-options-value": "X-Frame-Options geçersiz bir değer taşıyor",
+    "referrer-policy-unsafe-url": "Referrer-Policy unsafe-url kullanıyor ve tam URL'leri sızdırıyor",
+    "x-content-type-options-value": "X-Content-Type-Options 'nosniff' değil",
+    "permissions-policy-wildcard": "Permissions-Policy her kaynağa (*) özellik veriyor"
+  };
+
   const stages = JSON.parse(document.getElementById("stage-data").textContent);
-  const flow = document.getElementById("flow");
-  const panel = document.getElementById("panel");
+  const game = JSON.parse(document.getElementById("game-data").textContent);
+  const rounds = game.rounds;
+
+  const stageList = document.getElementById("stage-list");
   const path = document.getElementById("path");
   const lines = document.getElementById("lines");
   const title = document.getElementById("title");
   const blurb = document.getElementById("blurb");
   const cmd = document.getElementById("cmd");
   const code = document.getElementById("code");
-  const metaDesc = document.querySelector('meta[name="description"]');
-  const langGroup = document.getElementById("lang-group");
-  const primaryNav = document.getElementById("primary-nav");
-  const langButtons = [...document.querySelectorAll(".lang button")];
   const copyCodeBtn = document.getElementById("copy-code");
   const copyCmdBtn = document.getElementById("copy-cmd");
+  const metaDesc = document.querySelector('meta[name="description"]');
+  const langGroup = document.getElementById("lang-group");
+  const langButtons = [...document.querySelectorAll(".lang button")];
+  const railNav = document.getElementById("rail-nav");
+  const bench = document.getElementById("bench");
+  const play = document.getElementById("hunt-play");
+  const result = document.getElementById("hunt-result");
+  const progressLabel = document.getElementById("hunt-progress");
+  const scoreLabel = document.getElementById("hunt-score");
+  const profileLabelEl = document.getElementById("hunt-profile");
+  const headerLabel = document.getElementById("hunt-header");
+  const nameLabel = document.getElementById("hunt-name");
+  const valueLabel = document.getElementById("hunt-value");
+  const answerButtons = [...document.querySelectorAll("#hunt-answers button")];
+  const feedback = document.getElementById("hunt-feedback");
+  const nextBtn = document.getElementById("hunt-next");
+  const resetBtn = document.getElementById("hunt-reset");
+  const resultScore = document.getElementById("result-score");
+  const resultTotal = document.getElementById("result-total");
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -973,6 +1605,9 @@
 
   let lang = "en";
   let currentIndex = 0;
+
+  const t = (key) => (lang === "tr" && TR[key] != null) ? TR[key] : (EN[key] ?? key);
+  const pad = (value) => String(value).padStart(2, "0");
 
   const KEYWORDS = new Set([
     "def", "class", "return", "if", "elif", "else", "for", "while", "in",
@@ -986,8 +1621,6 @@
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 
-  // Comments and strings first, then keywords and numbers, so a word inside
-  // a string is never recoloured.
   function highlight(source) {
     const pattern = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|"[^"\n]*"|'[^'\n]*')|\b([A-Za-z_]\w*)\b|\b(\d+)\b/g;
     let out = "";
@@ -1023,52 +1656,43 @@
   const displayName = (stage) => lang === "tr" && stage.name_tr ? stage.name_tr : stage.name;
   const displayTitle = (stage) => lang === "tr" && stage.title_tr ? stage.title_tr : stage.title;
   const displayBlurb = (stage) => lang === "tr" && stage.blurb_tr ? stage.blurb_tr : stage.blurb;
-  const copyLabel = (key) => lang === "tr" && TR[key] != null ? TR[key] : COPY_EN[key];
 
-  const buttons = stages.map((stage, index) => {
-    if (index > 0) {
-      const link = document.createElement("span");
-      link.className = "link";
-      link.style.setProperty("--delay", (index * 0.6) + "s");
-      link.setAttribute("aria-hidden", "true");
-      flow.appendChild(link);
-    }
-
+  const stageButtons = stages.map((stage, index) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "stage";
     button.setAttribute("role", "tab");
     button.setAttribute("aria-selected", "false");
-    button.setAttribute("aria-controls", "panel");
+    button.setAttribute("aria-controls", "code-pane");
     button.innerHTML =
-      '<span class="num">' + String(index + 1).padStart(2, "0") + "</span>" +
-      '<span class="label">' + displayName(stage) + "</span>" +
-      '<span class="file">' + stage.module.split("/").pop() + "</span>";
+      '<span class="sn">' + pad(index + 1) + "</span>" +
+      '<span class="sl">' + displayName(stage) + "</span>" +
+      '<span class="sf">' + stage.module + "</span>";
 
     button.addEventListener("click", () => select(index));
     button.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      if (event.key === "ArrowDown" || event.key === "ArrowRight") {
         event.preventDefault();
         const next = (index + 1) % stages.length;
         select(next);
-        buttons[next].focus();
-      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        stageButtons[next].focus();
+      } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
         event.preventDefault();
         const next = (index - 1 + stages.length) % stages.length;
         select(next);
-        buttons[next].focus();
+        stageButtons[next].focus();
       } else if (event.key === "Home") {
         event.preventDefault();
         select(0);
-        buttons[0].focus();
+        stageButtons[0].focus();
       } else if (event.key === "End") {
         event.preventDefault();
         select(stages.length - 1);
-        buttons[stages.length - 1].focus();
+        stageButtons[stages.length - 1].focus();
       }
     });
 
-    flow.appendChild(button);
+    stageList.appendChild(button);
     return button;
   });
 
@@ -1077,14 +1701,12 @@
     code.classList.remove("swap-in");
     void code.offsetWidth;
     code.classList.add("swap-in");
-    panel.classList.add("is-swapping");
-    setTimeout(() => panel.classList.remove("is-swapping"), 240);
   }
 
   function select(index, updateHash = true) {
     currentIndex = index;
     const stage = stages[index];
-    buttons.forEach((button, i) => {
+    stageButtons.forEach((button, i) => {
       button.setAttribute("aria-selected", i === index ? "true" : "false");
     });
     path.textContent = stage.module;
@@ -1103,8 +1725,8 @@
     } catch {
       return;
     }
-    button.textContent = copyLabel("copy.copied");
-    setTimeout(() => { button.textContent = copyLabel(idleKey); }, 1200);
+    button.textContent = t("copy.copied");
+    setTimeout(() => { button.textContent = t(idleKey); }, 1200);
   }
 
   copyCmdBtn.addEventListener("click", (event) => {
@@ -1115,6 +1737,145 @@
     copyText(stages[currentIndex].code, event.currentTarget, "copy.code");
   });
 
+  /* --------------------------------------------------------------- game */
+
+  const state = { i: 0, score: 0, answered: false, chosen: null, done: false };
+
+  const findingText = (finding) => {
+    if (lang === "tr" && FINDING_TR[finding.id]) return FINDING_TR[finding.id];
+    return finding.message;
+  };
+
+  function renderFeedback(round) {
+    feedback.replaceChildren();
+    const ok = state.chosen === round.severity;
+
+    const verdict = document.createElement("p");
+    verdict.className = "verdict " + (ok ? "ok" : "bad");
+    verdict.textContent = ok
+      ? t("hunt.correct")
+      : t("hunt.wrong") + " " + t("sev." + round.severity.toLowerCase()) + ".";
+    feedback.appendChild(verdict);
+
+    if (round.findings.length === 0) {
+      const none = document.createElement("p");
+      none.className = "nofind";
+      none.textContent = t("hunt.nofindings");
+      feedback.appendChild(none);
+      return;
+    }
+
+    const list = document.createElement("ul");
+    list.className = "findings-list";
+    round.findings.forEach((finding) => {
+      const item = document.createElement("li");
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = t("sev." + finding.severity.toLowerCase());
+      const message = document.createElement("span");
+      message.textContent = findingText(finding);
+      item.append(tag, message);
+      list.appendChild(item);
+    });
+    feedback.appendChild(list);
+  }
+
+  function renderGame() {
+    if (state.done) {
+      play.hidden = true;
+      result.hidden = false;
+      resultScore.textContent = String(state.score);
+      resultTotal.textContent = String(rounds.length);
+      return;
+    }
+
+    play.hidden = false;
+    result.hidden = true;
+
+    const round = rounds[state.i];
+    progressLabel.textContent = pad(state.i + 1) + " / " + pad(rounds.length);
+    scoreLabel.textContent = pad(state.score);
+    profileLabelEl.textContent = t("profile." + round.profile);
+    headerLabel.textContent = round.header;
+    nameLabel.textContent = round.header;
+    valueLabel.textContent = round.value == null ? t("hunt.missing") : round.value;
+
+    answerButtons.forEach((button, index) => {
+      const severity = button.dataset.answer;
+      button.disabled = state.answered;
+      button.classList.remove("correct", "wrong");
+      button.querySelector(".ans-label").textContent = t("sev." + severity.toLowerCase());
+      button.querySelector(".key").textContent = String(index + 1);
+
+      if (state.answered) {
+        if (severity === round.severity) button.classList.add("correct");
+        if (severity === state.chosen && severity !== round.severity) button.classList.add("wrong");
+      }
+    });
+
+    feedback.replaceChildren();
+    if (state.answered) renderFeedback(round);
+
+    nextBtn.hidden = !state.answered;
+    nextBtn.textContent = state.i === rounds.length - 1 ? t("hunt.finish") : t("hunt.next");
+  }
+
+  answerButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      if (state.answered || state.done) return;
+      state.chosen = button.dataset.answer;
+      state.answered = true;
+      if (state.chosen === rounds[state.i].severity) state.score += 1;
+      if (!reduced) {
+        bench.classList.add("scanning");
+        setTimeout(() => bench.classList.remove("scanning"), 760);
+      }
+      renderGame();
+    });
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (!state.answered) return;
+    if (state.i >= rounds.length - 1) {
+      state.done = true;
+    } else {
+      state.i += 1;
+      state.answered = false;
+      state.chosen = null;
+    }
+    renderGame();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    state.i = 0;
+    state.score = 0;
+    state.answered = false;
+    state.chosen = null;
+    state.done = false;
+    renderGame();
+  });
+
+  const benchOnScreen = () => {
+    const box = bench.getBoundingClientRect();
+    return box.bottom > 0 && box.top < window.innerHeight;
+  };
+
+  document.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!benchOnScreen()) return;
+    if (state.done) return;
+    if (!state.answered) {
+      const number = Number(event.key);
+      if (number >= 1 && number <= answerButtons.length) {
+        answerButtons[number - 1].click();
+      }
+    } else if (event.key === "Enter") {
+      nextBtn.click();
+    }
+  });
+
+  /* --------------------------------------------------------------- language */
+
   function applyLang(next) {
     lang = next;
     const dict = next === "tr" ? TR : null;
@@ -1123,8 +1884,8 @@
     document.title = TITLES[next][0];
     metaDesc.setAttribute("content", TITLES[next][1]);
     langGroup.setAttribute("aria-label", next === "tr" ? "Dil" : "Language");
-    primaryNav.setAttribute("aria-label", next === "tr" ? "Ana gezinme" : "Primary");
-    flow.setAttribute("aria-label", next === "tr" ? "Akış aşamaları" : "Pipeline stages");
+    railNav.setAttribute("aria-label", next === "tr" ? "Bölümler" : "Sections");
+    stageList.setAttribute("aria-label", next === "tr" ? "Akış aşamaları" : "Pipeline stages");
 
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const value = dict && dict[el.dataset.i18n] != null ? dict[el.dataset.i18n] : originals.get(el);
@@ -1136,17 +1897,22 @@
       if (value != null) el.innerHTML = value;
     });
 
+    document.querySelectorAll("[data-sev]").forEach((el) => {
+      el.textContent = t("sev." + el.dataset.sev.toLowerCase());
+    });
+
     langButtons.forEach((button) => {
       const on = button.dataset.lang === next;
       button.classList.toggle("on", on);
       button.setAttribute("aria-pressed", String(on));
     });
 
-    buttons.forEach((button, index) => {
-      button.querySelector(".label").textContent = displayName(stages[index]);
+    stageButtons.forEach((button, index) => {
+      button.querySelector(".sl").textContent = displayName(stages[index]);
     });
 
     select(currentIndex, false);
+    renderGame();
 
     try { localStorage.setItem("styx-lang", next); } catch { /* private mode */ }
   }
@@ -1174,64 +1940,68 @@
   const initial = pick(params.get("lang")) || pick(stored) || (navLang.startsWith("tr") ? "tr" : "en");
   applyLang(initial);
 
-  // Scroll reveal, the reading progress bar, and a one-time count-up on the
-  // real project numbers. All of it steps aside for reduced motion.
+  /* --------------------------------------------------------------- numbers, reveal, rail */
+
+  function paintSummary() {
+    const summary = game.summary;
+    const values = { HIGH: summary.HIGH, MEDIUM: summary.MEDIUM, LOW: summary.LOW };
+    const max = Math.max(values.HIGH, values.MEDIUM, values.LOW, 1);
+    document.querySelectorAll("[data-count-sev]").forEach((el) => {
+      el.textContent = String(values[el.dataset.countSev]);
+    });
+    document.querySelectorAll("[data-bar]").forEach((el) => {
+      el.style.width = ((values[el.dataset.bar] / max) * 100) + "%";
+    });
+    document.querySelectorAll("[data-total]").forEach((el) => {
+      el.textContent = String(summary.total);
+    });
+  }
+
   const revealables = [...document.querySelectorAll(".reveal")];
-
-  const animateCounts = (root) => {
-    root.querySelectorAll("[data-count]").forEach((el) => {
-      const target = Number(el.dataset.count);
-      if (reduced || target === 0) {
-        el.textContent = String(target);
-        return;
-      }
-      const start = performance.now();
-      const duration = 900 + Math.min(400, target * 8);
-      const step = (now) => {
-        const progress = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        el.textContent = String(Math.round(target * eased));
-        if (progress < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
-  };
-
   if (reduced || !("IntersectionObserver" in window)) {
-    revealables.forEach((el) => {
-      el.classList.add("in");
-      if (el.classList.contains("stats")) animateCounts(el);
-    });
+    revealables.forEach((el) => el.classList.add("in"));
+    paintSummary();
   } else {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add("in");
-        if (entry.target.classList.contains("stats")) animateCounts(entry.target);
+        if (entry.target.querySelector && entry.target.querySelector(".sev-bars")) {
+          paintSummary();
+        }
         observer.unobserve(entry.target);
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     revealables.forEach((el) => observer.observe(el));
   }
 
-  // A soft light follows the pointer across each card. Hover only, no layout.
-  document.querySelectorAll(".card").forEach((card) => {
-    card.addEventListener("pointermove", (event) => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--mx", (event.clientX - rect.left) + "px");
-      card.style.setProperty("--my", (event.clientY - rect.top) + "px");
-    });
-  });
-
-  const progress = document.getElementById("progress");
-  const paint = () => {
+  const railProgress = document.getElementById("rail-progress");
+  const railPct = document.getElementById("rail-pct");
+  function paintProgress() {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-    progress.style.transform = "scaleX(" + ratio + ")";
-  };
-  paint();
-  window.addEventListener("scroll", paint, { passive: true });
-  window.addEventListener("resize", paint);
+    railProgress.style.width = (ratio * 100) + "%";
+    railPct.textContent = pad(Math.round(ratio * 100));
+  }
+  paintProgress();
+  window.addEventListener("scroll", paintProgress, { passive: true });
+  window.addEventListener("resize", paintProgress);
+
+  const railLinks = [...railNav.querySelectorAll("a")];
+  const sections = railLinks
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+  if ("IntersectionObserver" in window) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        railLinks.forEach((link) => {
+          link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id);
+        });
+      });
+    }, { rootMargin: "-40% 0px -52% 0px" });
+    sections.forEach((section) => spy.observe(section));
+  }
 </script>
 </body>
 </html>
