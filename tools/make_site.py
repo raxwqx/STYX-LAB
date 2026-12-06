@@ -289,9 +289,12 @@ def main():
         severity = entry["severity"]
         rows.append(
             "<tr>"
-            f'<td class="hname"><code>{html.escape(entry["name"])}</code></td>'
-            f'<td class="hval"><code>{html.escape(entry["secure"])}</code></td>'
-            f'<td class="hval"><code>{html.escape(entry["weak"])}</code>'
+            f'<td class="hname"><span class="cell-label" data-i18n="heads.th1">header</span>'
+            f'<code>{html.escape(entry["name"])}</code></td>'
+            f'<td class="hval"><span class="cell-label" data-i18n="heads.th2">secure profile</span>'
+            f'<code>{html.escape(entry["secure"])}</code></td>'
+            f'<td class="hval"><span class="cell-label" data-i18n="heads.th3">weak profile</span>'
+            f'<code>{html.escape(entry["weak"])}</code>'
             f'<span class="sev {severity.lower()}" data-sev="{severity}">{severity}</span></td>'
             "</tr>"
         )
