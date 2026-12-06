@@ -8,6 +8,7 @@ of the stages below.
 """
 
 import ast
+import base64
 import html
 import inspect
 import json
@@ -17,6 +18,7 @@ from textwrap import dedent
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "tools" / "site_template.html"
+LOGO = ROOT / "assets" / "styx-mark.png"
 OUT = ROOT / "docs" / "index.html"
 
 if str(ROOT) not in sys.path:
@@ -298,10 +300,12 @@ def main():
             f'<span class="sev {severity.lower()}" data-sev="{severity}">{severity}</span></td>'
             "</tr>"
         )
+    logo = base64.b64encode(LOGO.read_bytes()).decode("ascii")
     page = template.replace("__STAGE_DATA__", payload)
     page = page.replace("__GAME_DATA__", game_payload)
     page = page.replace("__HEADER_ROWS__", "\n".join(rows))
     page = page.replace("__HERO_RESPONSE__", response)
+    page = page.replace("__LOGO_DATA__", f"data:image/png;base64,{logo}")
     OUT.write_text(page, encoding="utf-8")
     print(
         f"wrote {OUT.relative_to(ROOT)} "
