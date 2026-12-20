@@ -21,14 +21,18 @@ BACKUP="${TMPDIR:-/tmp}/STYX-LAB-backup-$STAMP"
 mkdir -p "$BACKUP"
 
 FILES=(
-  .github/FUNDING.yml .github/workflows/tests.yml .gitignore
+  .github/FUNDING.yml .github/workflows/pages.yml .github/workflows/tests.yml .gitignore
   CITATION.cff CHANGELOG.md CONTRIBUTING.md LICENSE README.md README_TR.md
-  ROADMAP.md SECURITY.md pyproject.toml assets/styx-lab-logo.png install-to-repo.sh
-  docs/ARCHITECTURE.md docs/methodology/README.md docs/scenarios/TEMPLATE.md
-  docs/scenarios/web-security-headers.md lab/__init__.py lab/headers.py
-  lab/report.py lab/tui.py lab/web/__init__.py lab/web/security_headers_lab.py
+  ROADMAP.md SECURITY.md pyproject.toml install-to-repo.sh
+  assets/demo.gif assets/demo.mp4 assets/divider.svg assets/hero.svg
+  assets/pipeline.svg assets/styx-lab-logo.png assets/styx-mark.png
+  docs/ARCHITECTURE.md docs/index.html docs/methodology/README.md
+  docs/scenarios/TEMPLATE.md docs/scenarios/web-security-headers.md
+  lab/__init__.py lab/headers.py lab/report.py lab/tui.py lab/xray.py
+  lab/web/__init__.py lab/web/security_headers_lab.py
+  tools/make_assets.py tools/make_site.py tools/site_template.html
   tests/test_headers.py tests/test_project_structure.py tests/test_report.py
-  tests/test_security_headers_lab.py tests/test_tui.py
+  tests/test_security_headers_lab.py tests/test_tui.py tests/test_xray.py
 )
 
 VERSION="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' "$SOURCE_ROOT/pyproject.toml" | head -n 1)"

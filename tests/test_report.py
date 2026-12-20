@@ -200,6 +200,28 @@ class AssessmentReportTests(unittest.TestCase):
             self.assertEqual(exit_code, 1)
             self.assertIn("could not write reports", output.getvalue())
 
+    def test_unhashable_profile_value_does_not_crash_assessment(self):
+        responses = [
+            (200, {"profile": [], "headers": []}, {}),
+            (200, {"status": "ok", "profile": []}, {}),
+        ]
+        with patch("lab.report._get_json", side_effect=responses):
+            report = assess(8766)
+        self.assertEqual(report["status"], "fail")
+        self.assertEqual(report["profile"], [])
+        self.assertIn("interpretation", report)
+
+    def test_malformed_metadata_headers_are_reported_safely(self):
+        responses = [
+            (200, {"profile": "secure", "headers": ["not", "a", "mapping"]}, {}),
+            (200, {"status": "ok", "profile": "secure"}, {}),
+        ]
+        with patch("lab.report._get_json", side_effect=responses):
+            report = assess(8766)
+        checks = {check["id"]: check for check in report["checks"]}
+        self.assertEqual(report["status"], "fail")
+        self.assertEqual(checks["header-metadata-values"]["status"], "fail")
+
     def test_writes_both_report_formats(self):
         report = {
             "status": "unavailable", "version": "1.1.0", "created_at": "test-time",

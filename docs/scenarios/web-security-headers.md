@@ -80,6 +80,21 @@ To fail automation when the weak profile is detected:
 
 The report is written before the exit status is decided.
 
+## Inspect the policy with CSP X-Ray
+
+Each assessment embeds an offline X-Ray result for the observed CSP. Run the
+X-Ray directly, with no server needed:
+
+    python3 -m lab.xray --profile secure
+    python3 -m lab.xray --profile weak --fail-on medium
+    python3 -m lab.xray --policy "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    python3 -m lab.xray --report reports/latest-assessment.json --json
+
+The secure profile blocks 8/8 attack probes (grade `A+`); the weak profile
+blocks 1/8 (grade `F`). The X-Ray is a deterministic teaching model of CSP3
+source matching and policy shape. It does not execute JavaScript, parse HTML,
+or replace testing in a real browser.
+
 ## Risk and remediation
 
 Missing browser security headers can weaken protections depending on the

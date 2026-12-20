@@ -17,6 +17,14 @@ This roadmap describes possible follow-up work, not currently implemented featur
 - [x] `--fail-on` threshold for automation
 - [x] JSON and Markdown evidence reports
 
+## v1.2.0 baseline
+
+- [x] Offline CSP X-Ray engine with CSP3 source matching and audit findings
+- [x] 12 deterministic probes, scoped grade, and `--fail-on` CLI gate
+- [x] X-Ray evidence in JSON/Markdown reports, TUI option `[7]`, and the site
+- [x] Bug fixes: CSP fallback/duplicate handling, report profile safety,
+      bounded health reads, and complete installer manifest
+
 ## Future candidates
 
 - [ ] Add another self-contained web defensive scenario with dedicated tests

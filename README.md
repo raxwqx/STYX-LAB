@@ -18,9 +18,10 @@
 
 > A security headers lab you can read in one afternoon.
 >
-> ◆ &nbsp;No containers. Four Python modules and the standard library.
+> ◆ &nbsp;No containers. Five Python modules and the standard library.
 > ◆ &nbsp;No external targets. Every request goes to `127.0.0.1`.
 > ◆ &nbsp;No hidden checks. Nine checks, eight findings, every value written down.
+> ◆ &nbsp;No network needed. The offline CSP X-Ray grades 12 probes and audits your policy.
 
 <div align="center">
   <img src="assets/demo.gif" alt="A real terminal run: the weak profile is served, its headers are inspected, and the graded report trips the medium threshold" width="880">
@@ -34,11 +35,12 @@
 
 STYX-LAB is a from-scratch HTTP security headers laboratory. It serves the same
 page under three profiles, walks the response header by header, grades every
-value it sees, and writes the evidence to JSON and Markdown.
+value it sees, simulates Content-Security-Policy decisions with an offline
+CSP X-Ray, and writes the evidence to JSON and Markdown.
 
 The point is not to compete with a production scanner. The point is that the
-entire loop — profile, server, checks, grading, report — fits in four modules,
-and you can audit all of it.
+entire loop — profile, server, checks, grading, X-Ray, report — fits in five
+modules, and you can audit all of it.
 
 <div align="center">
   <a href="https://raxwqx.github.io/STYX-LAB/">
@@ -82,7 +84,7 @@ install at all: `python3 lab/web/security_headers_lab.py` runs from the clone.
 
 ```console
 $ python3 lab/web/security_headers_lab.py --profile secure --port 8766
-STYX-LAB 1.1.0 | profile=secure
+STYX-LAB 1.2.0 | profile=secure
 STYHQ local node: http://127.0.0.1:8766/
 Press Ctrl+C to stop.
 ```
@@ -92,7 +94,7 @@ In a second terminal, read the headers the server actually sends:
 ```console
 $ curl -sI 127.0.0.1:8766 | grep -E 'HTTP|Server|Content-Security|X-Frame|Referrer'
 HTTP/1.0 200 OK
-Server: STYX-LAB/1.1.0
+Server: STYX-LAB/1.2.0
 Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 Referrer-Policy: strict-origin-when-cross-origin
 X-Frame-Options: DENY
@@ -114,7 +116,7 @@ presence-only check looks clean:
 
 ```console
 $ python3 lab/web/security_headers_lab.py --profile weak --port 8767
-STYX-LAB 1.1.0 | profile=weak
+STYX-LAB 1.2.0 | profile=weak
 STYHQ local node: http://127.0.0.1:8767/
 Press Ctrl+C to stop.
 ```
@@ -133,6 +135,70 @@ $ echo $?
 
 The report is still written when the gate trips, so the evidence survives the
 failed run.
+
+---
+
+## CSP X-Ray (new in 1.2.0)
+
+The X-Ray answers the browser's question for a concrete request: would the
+policy allow or block it, which directive governs it, and why? It is a pure,
+offline CSP3 decision and audit engine in [`lab/xray.py`](lab/xray.py). It
+makes no network requests and uses only the standard library.
+
+```console
+$ python3 -m lab.xray --profile weak --fail-on medium
+STYX-LAB 1.2.0 // CSP X-RAY
+Policy: default-src * 'unsafe-inline' 'unsafe-eval'; object-src *
+...
+Attack probes blocked: 1/8 (grade F)
+Policy audit findings: 5
+...
+error: --fail-on medium: policy findings at or above 'medium' severity were detected
+$ echo $?
+1
+```
+
+Try your own policy or ask a single question:
+
+```console
+$ python3 -m lab.xray --policy "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+$ python3 -m lab.xray --profile secure --test script:https://evil.example/x.js
+$ python3 -m lab.xray --report reports/latest-assessment.json --json
+```
+
+What it does:
+
+- **Browser-style matching.** `'self'`, `*`, scheme sources (`https:`, `data:`),
+  host wildcards (`*.example.com`), ports, paths, `'none'`, `'unsafe-inline'`,
+  `'unsafe-eval'`, nonces, hashes, and `'strict-dynamic'` are evaluated with
+  CSP3 semantics such as scheme upgrades and `'unsafe-inline'` being ignored
+  when a nonce, hash, or `'strict-dynamic'` is present.
+- **Directive fallback chains.** Requests resolve through their real fallback
+  order; `base-uri`, `form-action`, and `frame-ancestors` do not inherit from
+  `default-src`. Duplicate directives keep the first occurrence, as browsers do.
+- **Deterministic probes.** Eight attack probes (inline script, eval, remote
+  script, `data:` script, inline style, exfiltration fetch, evil iframe, and
+  `<base>` hijack) plus four compatibility probes. The grade (`A+` to `F`) is
+  based only on how many attack probes are blocked.
+- **Policy audit.** Severity-ranked findings for wildcard sources, missing
+  `default-src`/`base-uri`/`frame-ancestors`, `'unsafe-inline'`/`'unsafe-eval'`,
+  short or invalid nonces, `data:`/`blob:` scripts, plain HTTP sources, combined
+  `'none'`, stale sources under `'strict-dynamic'`, duplicate and empty
+  directives.
+- **Everywhere in the lab.** `lab.report` includes the full X-Ray result as
+  `report["xray"]` and adds a "CSP X-Ray" section with probes and audit findings
+  to the Markdown report. The terminal control deck exposes it as option `[7]`,
+  and the GitHub Pages site has an interactive section fed by precomputed
+  X-Ray data.
+
+Options: `--policy`, `--policy-file`, `--profile {baseline,secure,weak}`,
+`--report FILE`, `--origin URL`, `--test ACTION[:VALUE]`, `--json`, and
+`--fail-on {none,low,medium,high,critical}`. Installed packages also expose the
+`styx-lab-xray` console script.
+
+Scope: the X-Ray is a teaching and review model, not a browser engine. It does
+not execute JavaScript, parse HTML, detect script gadgets, or replace testing
+in real browsers, and its grade is not a universal policy rating.
 
 ---
 
@@ -209,6 +275,9 @@ list of what this lab does not do:
   Read them before publishing.
 - **No scanner or exploit tool.** There is no payload engine, no fuzzing, and
   no target discovery.
+- **No browser engine.** The CSP X-Ray models source-list matching and audits
+  policy shape. It does not execute scripts, parse HTML, or replace testing in
+  a real browser.
 
 If a claim is not in this README or in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 the lab does not make it.
@@ -223,8 +292,9 @@ STYX-LAB/
     headers.py                  checks, grading, summaries
     report.py                   JSON + Markdown evidence
     tui.py                      terminal control deck
+    xray.py                     offline CSP X-Ray engine, probes and audit
     web/security_headers_lab.py local HTTP server and profiles
-  tests/                        51 unit and integration tests
+  tests/                        98 unit and integration tests
   tools/make_assets.py          hero, pipeline, GIF and MP4 from real output
   tools/make_site.py            docs/index.html from the real source
   assets/                       hero, pipeline, demo, divider, logo
@@ -250,7 +320,7 @@ OS, Python version, the exact command, and the output.
 ## Development
 
 ```console
-$ python3 -m unittest discover -s tests -v   # 51 tests
+$ python3 -m unittest discover -s tests -v   # 98 tests
 $ python3 -m compileall -q lab tests
 $ python3 tools/make_assets.py               # needs pillow + ffmpeg
 $ python3 tools/make_site.py                 # rebuild docs/index.html

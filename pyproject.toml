@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "styx-lab"
-version = "1.1.0"
-description = "Local-first HTTP security headers laboratory with secure, baseline, and weak training profiles"
+version = "1.2.0"
+description = "Local-first HTTP security headers laboratory with secure, baseline, and weak training profiles and an offline CSP X-Ray"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
@@ -17,6 +17,7 @@ keywords = [
     "education",
     "training",
     "local-first",
+    "csp",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -46,6 +47,7 @@ Issues = "https://github.com/raxwqx/STYX-LAB/issues"
 styx-lab = "lab.tui:main"
 styx-lab-report = "lab.report:main"
 styx-lab-server = "lab.web.security_headers_lab:main"
+styx-lab-xray = "lab.xray:main"
 
 [tool.setuptools.packages.find]
 include = ["lab*"]
