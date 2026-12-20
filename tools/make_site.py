@@ -259,6 +259,27 @@ def build_game():
     }
 
 
+def build_xray():
+    """Precompute the X-Ray decision matrices for the three lab profiles."""
+    from lab.web import security_headers_lab as server
+    from lab.xray import run_xray
+
+    order = ("secure", "weak", "baseline")
+    profiles = {}
+    for name in order:
+        policy = server.PROFILE_HEADERS[name].get("Content-Security-Policy")
+        result = run_xray(policy)
+        profiles[name] = {
+            "profile": name,
+            "policy": result["policy"],
+            "origin": result["origin"],
+            "probes": result["probes"],
+            "summary": result["summary"],
+            "findings": result["findings"],
+        }
+    return {"order": list(order), "profiles": profiles}
+
+
 def build_response():
     """The exact secure response the lab would send, as page markup."""
     from lab.web import security_headers_lab as server
@@ -279,11 +300,13 @@ def build_response():
 def main():
     stages = build_stages()
     game = build_game()
+    xray = build_xray()
     response = build_response()
     template = TEMPLATE.read_text(encoding="utf-8")
-    payload = json.dumps(stages, indent=2, ensure_ascii=False)
-    game_payload = json.dumps(game, indent=2, ensure_ascii=False)
-    for blob in (payload, game_payload):
+    payload = json.dumps(stages, indent=2, ensure_ascii=False).replace("<", "\\u003c")
+    game_payload = json.dumps(game, indent=2, ensure_ascii=False).replace("<", "\\u003c")
+    xray_payload = json.dumps(xray, indent=2, ensure_ascii=False).replace("<", "\\u003c")
+    for blob in (payload, game_payload, xray_payload):
         if "</script" in blob.lower():
             raise SystemExit("generated data contains a closing script tag")
     rows = []
@@ -303,13 +326,15 @@ def main():
     logo = base64.b64encode(LOGO.read_bytes()).decode("ascii")
     page = template.replace("__STAGE_DATA__", payload)
     page = page.replace("__GAME_DATA__", game_payload)
+    page = page.replace("__XRAY_DATA__", xray_payload)
     page = page.replace("__HEADER_ROWS__", "\n".join(rows))
     page = page.replace("__HERO_RESPONSE__", response)
     page = page.replace("__LOGO_DATA__", f"data:image/png;base64,{logo}")
     OUT.write_text(page, encoding="utf-8")
     print(
         f"wrote {OUT.relative_to(ROOT)} "
-        f"({len(stages)} stages, {len(game['rounds'])} rounds)"
+        f"({len(stages)} stages, {len(game['rounds'])} rounds, "
+        f"{len(xray['profiles'])} xray profiles)"
     )
 
 

@@ -76,6 +76,45 @@ class HeaderAnalysisTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             meets_threshold([{"severity": "LOW"}], "severe")
 
+    def test_specific_directive_overrides_default_src_for_unsafe_inline(self):
+        findings = analyze({
+            "Content-Security-Policy": (
+                "default-src 'unsafe-inline'; script-src 'self'; style-src 'self'; "
+                "frame-ancestors 'none'"
+            )
+        })
+        identifiers = {finding["id"] for finding in findings}
+        self.assertNotIn("csp-unsafe-inline", identifiers)
+        self.assertNotIn("csp-unsafe-eval", identifiers)
+
+    def test_unsafe_inline_comes_from_fallback_when_specific_directive_absent(self):
+        findings = analyze({
+            "Content-Security-Policy": (
+                "default-src 'unsafe-inline'; style-src 'self'; frame-ancestors 'none'"
+            )
+        })
+        identifiers = {finding["id"] for finding in findings}
+        self.assertIn("csp-unsafe-inline", identifiers)
+
+    def test_first_duplicate_csp_directive_wins(self):
+        wildcard_first = analyze({
+            "Content-Security-Policy": "script-src *; script-src 'self'; base-uri 'self'"
+        })
+        self.assertIn("csp-wildcard", {finding["id"] for finding in wildcard_first})
+
+        wildcard_second = analyze({
+            "Content-Security-Policy": "script-src 'self'; script-src *; base-uri 'self'"
+        })
+        self.assertNotIn("csp-wildcard", {finding["id"] for finding in wildcard_second})
+
+    def test_analyze_returns_severity_ranked_findings(self):
+        from lab.headers import SEVERITY_RANK
+
+        findings = analyze(WEAK_HEADERS)
+        ranks = [SEVERITY_RANK[finding["severity"]] for finding in findings]
+        self.assertEqual(ranks, sorted(ranks))
+        self.assertEqual(len(findings), 8)
+
 
 if __name__ == "__main__":
     unittest.main()

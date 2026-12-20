@@ -25,9 +25,10 @@ YELLOW = "\033[93m"
 DIM = "\033[90m"
 MAGENTA = "\033[95m"
 RESET = "\033[0m"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 
 PROFILE_PORTS = {"secure": 8766, "baseline": 8765, "weak": 8767}
+MAX_HEALTH_BYTES = 65536
 
 # Characters that occupy no terminal cell and must not count towards box width.
 _ZERO_WIDTH = {"\u200b", "\u200c", "\u200d", "\ufe0e", "\ufe0f"}
@@ -159,14 +160,24 @@ def port_open(port):
 def health(port):
     try:
         with urlopen(f"http://127.0.0.1:{port}/health", timeout=0.6) as response:
-            payload = json.loads(response.read().decode("utf-8"))
+            raw = response.read(MAX_HEALTH_BYTES + 1)
+            if len(raw) > MAX_HEALTH_BYTES:
+                return None
+            payload = json.loads(raw.decode("utf-8"))
             if (
                 isinstance(payload, dict)
                 and response.status == 200
                 and payload.get("status") == "ok"
             ):
                 profile = payload.get("profile")
-                return profile if isinstance(profile, str) and profile else "unknown"
+                if (
+                    isinstance(profile, str)
+                    and profile
+                    and len(profile) <= 32
+                    and profile.isprintable()
+                ):
+                    return profile
+                return "unknown"
     except (OSError, ValueError, HTTPException):
         # URLError/HTTPError are OSError; JSONDecodeError is ValueError;
         # malformed HTTP framing raises http.client.HTTPException.
@@ -226,6 +237,7 @@ def dashboard():
         ("[4] Run automated tests", CYAN),
         ("[5] Run local assessment + export reports", CYAN),
         ("[6] Read scenario guide", MAGENTA),
+        ("[7] CSP X-Ray (policy decision matrix)", CYAN),
         ("[0] Exit control deck", DIM),
     ])
     return input(color("STYHQ // STYX-LAB", CYAN) + color(" > ", GREEN)).strip()
@@ -294,6 +306,40 @@ def run_assessment():
     pause()
 
 
+def open_xray():
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from lab.web.security_headers_lab import PROFILE_HEADERS
+    from lab.xray import format_result, run_xray as evaluate
+
+    print(color("\nSTYX-LAB // CSP X-RAY\n", CYAN))
+    print("Policy source:")
+    print("  [1] secure profile")
+    print("  [2] weak profile")
+    print("  [3] baseline profile")
+    print("  [4] paste a custom Content-Security-Policy")
+    try:
+        choice = input("Choose 1-4 [1]: ").strip() or "1"
+        if choice == "4":
+            policy = input("Content-Security-Policy: ").strip()
+            if not policy:
+                print(color("No policy entered.", RED))
+                pause()
+                return
+        elif choice in ("1", "2", "3"):
+            profile = {"1": "secure", "2": "weak", "3": "baseline"}[choice]
+            policy = PROFILE_HEADERS[profile].get("Content-Security-Policy")
+        else:
+            print(color("Choose 1-4.", RED))
+            pause()
+            return
+        print()
+        print(format_result(evaluate(policy)))
+    except ValueError as exc:
+        print(color(f"X-Ray error: {exc}", RED))
+    pause()
+
+
 def read_scenario():
     clear()
     if SCENARIO.is_file():
@@ -324,12 +370,14 @@ def main():
                 run_assessment()
             elif choice == "6":
                 read_scenario()
+            elif choice == "7":
+                open_xray()
             elif choice == "0":
                 animate("Closing STYHQ control deck", 6)
                 print(color("Stay sharp. Stay defensive. STYHQ / STYX-LAB.", GREEN))
                 return 0
             else:
-                print(color("Unknown option. Choose 0-6.", RED))
+                print(color("Unknown option. Choose 0-7.", RED))
                 time.sleep(0.8)
         except (KeyboardInterrupt, EOFError):
             print(color("\nSTYX-LAB interface closed.", YELLOW))

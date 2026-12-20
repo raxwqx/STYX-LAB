@@ -18,9 +18,10 @@
 
 > Bir öğleden sonrada okuyabileceğiniz bir güvenlik başlıkları laboratuvarı.
 >
-> ◆ &nbsp;Container yok. Dört Python modülü ve standart kütüphane.
+> ◆ &nbsp;Container yok. Beş Python modülü ve standart kütüphane.
 > ◆ &nbsp;Dış hedef yok. Her istek `127.0.0.1` adresine gider.
 > ◆ &nbsp;Gizli kontrol yok. Dokuz kontrol, sekiz bulgu, her değer yazılı.
+> ◆ &nbsp;Ağ gerekmez. Çevrimdışı CSP X-Ray 12 sondası derecelendirir ve politikanızı denetler.
 
 <div align="center">
   <img src="assets/demo.gif" alt="Gerçek bir terminal kaydı: weak profili açılıyor, başlıklar inceleniyor ve dereceli rapor medium eşiğini tetikliyor" width="880">
@@ -34,11 +35,12 @@
 
 STYX-LAB sıfırdan yazılmış bir HTTP güvenlik başlıkları laboratuvarıdır. Aynı
 sayfayı üç profilde sunar, yanıtı başlık başlık gezer, gördüğü her değeri
-derecelendirir ve kanıtı JSON ile Markdown olarak yazar.
+derecelendirir, Content-Security-Policy kararlarını çevrimdışı CSP X-Ray ile
+simüle eder ve kanıtı JSON ile Markdown olarak yazar.
 
 Amaç üretim sınıfı bir tarayıcıyla yarışmak değil. Amaç, profilden sunucuya,
-kontrolden derecelendirmeye ve rapora kadar tüm döngünün dört modüle sığması ve
-hepsini denetleyebilmeniz.
+kontrolden derecelendirmeye, X-Ray'den rapora kadar tüm döngünün beş modüle
+sığması ve hepsini denetleyebilmeniz.
 
 <div align="center">
   <a href="https://raxwqx.github.io/STYX-LAB/">
@@ -82,7 +84,7 @@ $ styx-lab
 
 ```console
 $ python3 lab/web/security_headers_lab.py --profile secure --port 8766
-STYX-LAB 1.1.0 | profile=secure
+STYX-LAB 1.2.0 | profile=secure
 STYHQ local node: http://127.0.0.1:8766/
 Press Ctrl+C to stop.
 ```
@@ -92,7 +94,7 @@ Press Ctrl+C to stop.
 ```console
 $ curl -sI 127.0.0.1:8766 | grep -E 'HTTP|Server|Content-Security|X-Frame|Referrer'
 HTTP/1.0 200 OK
-Server: STYX-LAB/1.1.0
+Server: STYX-LAB/1.2.0
 Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 Referrer-Policy: strict-origin-when-cross-origin
 X-Frame-Options: DENY
@@ -114,7 +116,7 @@ bakan bir kontrol temiz görünür:
 
 ```console
 $ python3 lab/web/security_headers_lab.py --profile weak --port 8767
-STYX-LAB 1.1.0 | profile=weak
+STYX-LAB 1.2.0 | profile=weak
 STYHQ local node: http://127.0.0.1:8767/
 Press Ctrl+C to stop.
 ```
@@ -133,6 +135,70 @@ $ echo $?
 
 Eşik tetiklendiğinde rapor yine de yazılır; böylece kanıt, başarısız koşuya
 rağmen korunur.
+
+---
+
+## CSP X-Ray (1.2.0'da yeni)
+
+X-Ray, tarayıcının somut bir istek için sorduğu soruyu yanıtlar: politika bu
+isteğe izin verir mi, engeller mi, hangi yönerge uygulanır ve neden? Saf,
+çevrimdışı bir CSP3 karar ve denetim motorudur; [`lab/xray.py`](lab/xray.py)
+içinde yaşar. Hiçbir ağ isteği yapmaz ve yalnızca standart kütüphaneyi kullanır.
+
+```console
+$ python3 -m lab.xray --profile weak --fail-on medium
+STYX-LAB 1.2.0 // CSP X-RAY
+Policy: default-src * 'unsafe-inline' 'unsafe-eval'; object-src *
+...
+Attack probes blocked: 1/8 (grade F)
+Policy audit findings: 5
+...
+error: --fail-on medium: policy findings at or above 'medium' severity were detected
+$ echo $?
+1
+```
+
+Kendi politikanızı deneyin veya tek bir soru sorun:
+
+```console
+$ python3 -m lab.xray --policy "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+$ python3 -m lab.xray --profile secure --test script:https://evil.example/x.js
+$ python3 -m lab.xray --report reports/latest-assessment.json --json
+```
+
+Neler yapar:
+
+- **Tarayıcı tarzı eşleştirme.** `'self'`, `*`, şema kaynakları (`https:`,
+  `data:`), host jokerleri (`*.example.com`), portlar, yollar, `'none'`,
+  `'unsafe-inline'`, `'unsafe-eval'`, nonce'lar, hash'ler ve `'strict-dynamic'`
+  CSP3 anlamıyla değerlendirilir; örneğin şema yükseltmesi ve bir nonce, hash
+  veya `'strict-dynamic'` varken `'unsafe-inline'`ın yok sayılması.
+- **Yönerge geri dönüş zincirleri.** İstekler gerçek geri dönüş sırasıyla
+  çözülür; `base-uri`, `form-action` ve `frame-ancestors` `default-src`ten
+  devralmaz. Yinelenen yönergelerde tarayıcılar gibi ilk kopya geçerlidir.
+- **Deterministik sondalar.** Sekiz saldırı sondası (satır içi betik, eval,
+  uzak betik, `data:` betiği, satır içi stil, sızdırma fetch isteği, kötü iframe
+  ve `<base>` kaçırma) ile dört uyumluluk sondası. Not (`A+`–`F`) yalnızca kaç
+  saldırı sondasının engellendiğine göre verilir.
+- **Politika denetimi.** Joker kaynaklar, eksik `default-src`/`base-uri`/
+  `frame-ancestors`, `'unsafe-inline'`/`'unsafe-eval'`, kısa veya geçersiz
+  nonce'lar, `data:`/`blob:` betikleri, düz HTTP kaynakları, birlikte kullanılan
+  `'none'`, `'strict-dynamic'` altında eski kaynaklar, yinelenen ve boş
+  yönergeler için önem sıralı bulgular.
+- **Laboratuvarın her yerinde.** `lab.report` tam X-Ray sonucunu
+  `report["xray"]` olarak ekler ve Markdown raporuna sondaları ve denetim
+  bulgularını içeren bir "CSP X-Ray" bölümü koyar. Terminal kontrol paneli bunu
+  `[7]` seçeneğiyle sunar; GitHub Pages sitesinde önceden hesaplanmış X-Ray
+  verisiyle beslenen etkileşimli bir bölüm vardır.
+
+Seçenekler: `--policy`, `--policy-file`, `--profile {baseline,secure,weak}`,
+`--report DOSYA`, `--origin URL`, `--test ACTION[:VALUE]`, `--json` ve
+`--fail-on {none,low,medium,high,critical}`. Kurulumda `styx-lab-xray` konsol
+betiği de gelir.
+
+Kapsam: X-Ray bir öğretim ve inceleme modelidir, tarayıcı motoru değildir.
+JavaScript çalıştırmaz, HTML ayrıştırmaz, script gadget'ları bulmaz veya gerçek
+tarayıcı testlerinin yerini almaz; notu evrensel bir politika puanı değildir.
 
 ---
 
@@ -209,6 +275,9 @@ tam listesi:
   okuyun.
 - **Tarayıcı veya exploit aracı yok.** Payload motoru, fuzzing ve hedef keşfi
   yoktur.
+- **Tarayıcı motoru yok.** CSP X-Ray kaynak listesi eşleştirmesini modeller ve
+  politika yapısını denetler. Betik çalıştırmaz, HTML ayrıştırmaz veya gerçek
+  tarayıcı testlerinin yerini almaz.
 
 Bir iddia bu README'de veya [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 içinde yoksa laboratuvar o iddiayı yapmıyor.
@@ -223,8 +292,9 @@ STYX-LAB/
     headers.py                  kontroller, derecelendirme, özetler
     report.py                   JSON + Markdown kanıtı
     tui.py                      terminal kontrol paneli
+    xray.py                     çevrimdışı CSP X-Ray motoru, sondalar ve denetim
     web/security_headers_lab.py yerel HTTP sunucusu ve profiller
-  tests/                        51 birim ve entegrasyon testi
+  tests/                        98 birim ve entegrasyon testi
   tools/make_assets.py          gerçek çıktıdan hero, pipeline, GIF ve MP4
   tools/make_site.py            gerçek kaynaktan docs/index.html
   assets/                       hero, pipeline, demo, divider, logo
@@ -250,7 +320,7 @@ Python sürümünüzü, tam komutu ve çıktıyı ekleyin.
 ## Geliştirme
 
 ```console
-$ python3 -m unittest discover -s tests -v   # 51 test
+$ python3 -m unittest discover -s tests -v   # 98 test
 $ python3 -m compileall -q lab tests
 $ python3 tools/make_assets.py               # pillow + ffmpeg gerekir
 $ python3 tools/make_site.py                 # docs/index.html yeniden üretilir

@@ -1295,6 +1295,199 @@
   }
   .bench.scanning .bench-scan { animation: gameScan 720ms ease; }
 
+  /* ---------------------------------------------------------------- xray */
+
+  .xray {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    border-radius: calc(var(--r) + 6px);
+    background:
+      radial-gradient(80% 120% at 8% -10%, rgba(20, 36, 58, 0.85), transparent 66%),
+      rgba(5, 8, 13, 0.78);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .xray-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 20px;
+    padding: 15px 22px;
+    border-bottom: 1px solid var(--line-soft);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .xray-profiles { display: flex; flex-wrap: wrap; gap: 6px; }
+  .xray-tab {
+    appearance: none;
+    padding: 8px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .xray-tab:hover, .xray-tab:focus-visible { border-color: var(--line-2); color: var(--cream); }
+  .xray-tab[aria-selected="true"] {
+    background: var(--cream);
+    border-color: var(--cream);
+    color: #0b1018;
+    box-shadow: 0 12px 28px rgba(244, 236, 220, 0.12);
+  }
+  .xray-score { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+  .xray-score b { color: var(--cream-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .xray-grade {
+    display: inline-grid;
+    place-items: center;
+    min-width: 42px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid rgba(143, 180, 227, 0.4);
+    border-radius: 10px;
+    background: rgba(143, 180, 227, 0.1);
+    color: var(--blue);
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-transform: none;
+  }
+  .xray-grade[data-grade="F"], .xray-grade[data-grade="D"] {
+    border-color: rgba(211, 160, 130, 0.5);
+    background: rgba(211, 160, 130, 0.1);
+    color: var(--rust);
+  }
+  .xray-score [data-lost="true"] { color: var(--rust); }
+  .xray-policy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 14px;
+    padding: 15px 22px;
+    border-bottom: 1px solid var(--line-soft);
+    background: rgba(3, 5, 9, 0.5);
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--faint);
+  }
+  .xray-label { font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .xray-policy code { color: var(--cream-2); font-size: 10px; line-height: 1.6; word-break: break-word; }
+  .xray-matrix {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 18px 22px 8px;
+  }
+  .xray-group-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 10px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line-soft);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .xray-group-head:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .xray-group-head b { color: var(--dim); font-weight: 500; }
+  .xray-probe {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: rgba(255, 255, 255, 0.022);
+    animation: swap 260ms ease-out both;
+  }
+  .xray-probe[data-verdict="block"] { border-color: rgba(143, 180, 227, 0.22); }
+  .xray-probe[data-verdict="allow"] {
+    border-color: rgba(211, 160, 130, 0.34);
+    background: linear-gradient(180deg, rgba(211, 160, 130, 0.07), rgba(255, 255, 255, 0.015));
+  }
+  .xp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .xp-verdict {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .xray-probe[data-verdict="block"] .xp-verdict { color: var(--blue); }
+  .xray-probe[data-verdict="allow"] .xp-verdict { color: var(--rust); }
+  .xp-id { overflow: hidden; color: var(--faint); white-space: nowrap; text-overflow: ellipsis; }
+  .xp-title {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--cream);
+  }
+  .xp-req {
+    font-family: var(--mono);
+    font-size: 9px;
+    line-height: 1.55;
+    color: var(--cream-2);
+    overflow-wrap: anywhere;
+  }
+  .xp-why { margin: 0; font-size: 11px; line-height: 1.55; color: var(--faint); }
+  .xray-audit { padding: 8px 22px 22px; }
+  .xray-audit-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 8px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-soft);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .xray-audit-head b { font-weight: 600; color: var(--cream-2); }
+  .xray-audit .findings-list { margin-top: 8px; }
+  .xray-audit .findings-list li.nofind { display: block; padding: 4px 0; border-top: 0; }
+  .xray-cli {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: rgba(255, 255, 255, 0.02);
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--faint);
+  }
+  .xray-cli code { color: var(--cream-2); overflow-wrap: anywhere; }
+
   /* ---------------------------------------------------------------- edges */
 
   .edges {
@@ -1443,6 +1636,7 @@
     .pipeline { grid-template-columns: 240px minmax(0, 1fr); }
     .findings-grid { grid-template-columns: 1fr; }
     .claim-wrap, .sev-card { padding: 28px; }
+    .xray-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   @media (max-width: 820px) {
@@ -1506,6 +1700,10 @@
     .sev-row { grid-template-columns: 62px minmax(0, 1fr) 28px; font-size: 8px; }
     .find-foot { gap: 10px 18px; padding: 18px; }
     .pane-body { padding: 18px 18px 0; }
+    .xray-matrix { grid-template-columns: 1fr; padding: 14px 16px 4px; }
+    .xray-bar, .xray-policy { padding-left: 16px; padding-right: 16px; }
+    .xray-audit { padding: 6px 16px 18px; }
+    .xray-score { margin-left: 0; }
     .foot { flex-direction: column; gap: 8px; }
   }
 
@@ -1537,8 +1735,9 @@
       <a href="#loop"><span class="n">02</span><span data-i18n="nav.loop">the loop</span></a>
       <a href="#headers"><span class="n">03</span><span data-i18n="nav.headers">the headers</span></a>
       <a href="#findings"><span class="n">04</span><span data-i18n="nav.findings">the point</span></a>
-      <a href="#hunt"><span class="n">05</span><span data-i18n="nav.hunt">header hunt</span></a>
-      <a href="#edges"><span class="n">06</span><span data-i18n="nav.edges">edges</span></a>
+      <a href="#xray"><span class="n">05</span><span data-i18n="nav.xray">CSP X-Ray</span></a>
+      <a href="#hunt"><span class="n">06</span><span data-i18n="nav.hunt">header hunt</span></a>
+      <a href="#edges"><span class="n">07</span><span data-i18n="nav.edges">edges</span></a>
     </nav>
 
     <div class="topbar-actions">
@@ -1563,14 +1762,14 @@
       <div class="hero-copy reveal">
         <p class="eyebrow hero-eyebrow"><span class="live" aria-hidden="true"></span><span data-i18n="hero.kicker">STYHQ // local security hq</span></p>
         <h1 data-i18n-html="hero.h1">Serve the page.<br>Read the headers.<br><em>Grade the truth.</em></h1>
-        <p class="hero-lede" data-i18n-html="hero.lede">STYX-LAB is a local-first HTTP security headers laboratory. Three profiles, one loopback server, nine checks. It serves the page, reads what actually came back, and writes the evidence down.</p>
+        <p class="hero-lede" data-i18n-html="hero.lede">STYX-LAB is a local-first HTTP security headers laboratory. Three profiles, one loopback server, nine checks, and an offline CSP X-Ray. It serves the page, reads what actually came back, grades the truth, and writes the evidence down.</p>
         <div class="hero-actions">
-          <a class="btn" href="#hunt"><span data-i18n="hero.cta1">Try the hunt</span><span class="arr" aria-hidden="true">&#8594;</span></a>
+          <a class="btn" href="#xray"><span data-i18n="hero.cta1">Run the CSP X-Ray</span><span class="arr" aria-hidden="true">&#8594;</span></a>
           <a class="btn line" href="https://github.com/raxwqx/STYX-LAB" target="_blank" rel="noopener"><span data-i18n="hero.cta2">Source on GitHub</span><span class="arr" aria-hidden="true">&#8599;</span></a>
         </div>
         <ul class="stat-row">
-          <li><b>4</b><span data-i18n="hero.stat1">modules</span></li>
-          <li><b>51</b><span data-i18n="hero.stat2">tests</span></li>
+          <li><b>5</b><span data-i18n="hero.stat1">modules</span></li>
+          <li><b>98</b><span data-i18n="hero.stat2">tests</span></li>
           <li><b>0</b><span data-i18n="hero.stat3">external hosts</span></li>
         </ul>
       </div>
@@ -1583,7 +1782,7 @@
           <span class="resp-status"><i aria-hidden="true"></i>200 OK</span>
         </div>
         <pre><span class="m">HTTP/1.0</span> 200 OK
-<span class="h">Server:</span> STYX-LAB/1.1.0
+<span class="h">Server:</span> STYX-LAB/1.2.0
 <span class="h">Content-Security-Policy:</span> default-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;
 <span class="h">X-Content-Type-Options:</span> nosniff
 <span class="h">Referrer-Policy:</span> strict-origin-when-cross-origin
@@ -1598,8 +1797,8 @@
 
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      <span class="ticker-set" data-i18n-html="ticker.set">&#9670; nine checks <span>&#9670;</span> eight findings on weak <span>&#9670;</span> 51 tests <span>&#9670;</span> one loopback server <span>&#9670;</span> zero external hosts <span>&#9670;</span></span>
-      <span class="ticker-set" data-i18n-html="ticker.set" aria-hidden="true">&#9670; nine checks <span>&#9670;</span> eight findings on weak <span>&#9670;</span> 51 tests <span>&#9670;</span> one loopback server <span>&#9670;</span> zero external hosts <span>&#9670;</span></span>
+      <span class="ticker-set" data-i18n-html="ticker.set">&#9670; nine checks <span>&#9670;</span> eight findings on weak <span>&#9670;</span> 12 CSP probes <span>&#9670;</span> 98 tests <span>&#9670;</span> one loopback server <span>&#9670;</span> zero external hosts <span>&#9670;</span></span>
+      <span class="ticker-set" data-i18n-html="ticker.set" aria-hidden="true">&#9670; nine checks <span>&#9670;</span> eight findings on weak <span>&#9670;</span> 12 CSP probes <span>&#9670;</span> 98 tests <span>&#9670;</span> one loopback server <span>&#9670;</span> zero external hosts <span>&#9670;</span></span>
     </div>
   </div>
 
@@ -1610,7 +1809,7 @@
         <h2 data-i18n="what.h2">A small lab with a narrow claim.</h2>
       </header>
       <div class="section-body reveal">
-        <p class="lead" data-i18n="what.lede">It does one thing end to end: serve a page under three profiles, read the headers that actually came back, grade every value, and write JSON and Markdown evidence.</p>
+        <p class="lead" data-i18n="what.lede">It does one thing end to end: serve a page under three profiles, read the headers that actually came back, grade every value, simulate CSP decisions with the offline X-Ray, and write JSON and Markdown evidence.</p>
 
         <div class="ledger">
           <article>
@@ -1630,7 +1829,7 @@
           </article>
         </div>
 
-        <blockquote data-i18n="what.quote">The point is not to compete with a production scanner. The point is that the whole loop fits in four modules, and you can audit all of it.</blockquote>
+        <blockquote data-i18n="what.quote">The point is not to compete with a production scanner. The point is that the whole loop fits in five modules, and you can audit all of it.</blockquote>
       </div>
     </div>
   </section>
@@ -1734,10 +1933,51 @@
     </div>
   </section>
 
+  <section class="section" id="xray">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow"><span class="sec-num">05</span><span class="sec-kicker" data-i18n="xray.kicker">CSP X-Ray</span></p>
+        <h2 data-i18n-html="xray.h2">See what the browser <em>would block.</em></h2>
+      </header>
+      <div class="section-body reveal">
+        <p class="lead" data-i18n-html="xray.lede">An offline CSP3 decision engine: for each request it says which directive governs it, whether the source matches, and why. Pick a profile; the policy, twelve probes, and the policy audit update from data computed by <code>lab.xray.run_xray()</code>.</p>
+
+        <div class="xray" id="xray-app">
+          <div class="xray-bar">
+            <div class="xray-profiles" id="xray-profiles" role="tablist" aria-label="Policy profiles">
+              <button type="button" class="xray-tab" data-profile="secure" role="tab" aria-selected="true">secure</button>
+              <button type="button" class="xray-tab" data-profile="weak" role="tab" aria-selected="false">weak</button>
+              <button type="button" class="xray-tab" data-profile="baseline" role="tab" aria-selected="false">baseline</button>
+            </div>
+            <div class="xray-score">
+              <span><span data-i18n="xray.blocked">attack probes blocked</span> <b id="xray-blocked">8/8</b></span>
+              <span class="xray-grade" id="xray-grade">A+</span>
+            </div>
+          </div>
+          <div class="xray-policy">
+            <span class="xray-label" data-i18n="xray.policy">Content-Security-Policy</span>
+            <code id="xray-policy"></code>
+          </div>
+          <div class="xray-matrix" id="xray-matrix" role="list"></div>
+          <div class="xray-audit">
+            <p class="xray-audit-head"><span data-i18n="xray.audit">policy audit</span> <b id="xray-finding-count">0</b></p>
+            <ul class="findings-list" id="xray-findings"></ul>
+          </div>
+        </div>
+
+        <div class="xray-cli">
+          <span data-i18n="xray.cli">Try your own policy:</span>
+          <code>python3 -m lab.xray --policy "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"</code>
+        </div>
+        <p class="bench-note" data-i18n="xray.note">Decisions and audit messages are computed when this page is built from lab.xray.run_xray(). The tabs only switch between three precomputed profiles; no CSP engine is reimplemented in JavaScript. The X-Ray stays offline and makes no network requests.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="hunt">
     <div class="wrap">
       <header class="section-head reveal">
-        <p class="eyebrow"><span class="sec-num">05</span><span class="sec-kicker" data-i18n="hunt.kicker">header hunt</span></p>
+        <p class="eyebrow"><span class="sec-num">06</span><span class="sec-kicker" data-i18n="hunt.kicker">header hunt</span></p>
         <h2 data-i18n="hunt.h2">You are the grader now.</h2>
       </header>
       <div class="section-body reveal">
@@ -1815,7 +2055,7 @@
   <section class="section" id="edges">
     <div class="wrap">
       <header class="section-head reveal">
-        <p class="eyebrow"><span class="sec-num">06</span><span class="sec-kicker" data-i18n="edge.kicker">edges</span></p>
+        <p class="eyebrow"><span class="sec-num">07</span><span class="sec-kicker" data-i18n="edge.kicker">edges</span></p>
         <h2 data-i18n="edge.h2">The limits are part of the tool.</h2>
       </header>
       <div class="section-body reveal">
@@ -1832,7 +2072,7 @@
 
   <footer class="wrap foot">
     <span><span class="foot-glyph" aria-hidden="true"></span> STYX-LAB &middot; MIT</span>
-    <span data-i18n="foot.mid">loopback only &middot; 51 tests &middot; Python 3.11&ndash;3.13</span>
+    <span data-i18n="foot.mid">loopback only &middot; 98 tests &middot; Python 3.11&ndash;3.13</span>
     <a href="https://github.com/raxwqx/STYX-LAB" target="_blank" rel="noopener" data-i18n="foot.source">source</a>
   </footer>
 </main>
@@ -1858,7 +2098,7 @@
     "blurb": "The handler binds to 127.0.0.1 and writes the selected mapping into every response. Cache-Control: no-store is added so a cached header can never be mistaken for a fresh one.",
     "blurb_tr": "İşleyici 127.0.0.1'e bağlanır ve seçilen eşlemeyi her yanıta yazar. Cache-Control: no-store eklenir; böylece önbelleğe alınmış bir başlık taze sanılamaz.",
     "command": "python3 lab/web/security_headers_lab.py --profile weak --port 8767",
-    "code": "def _send(self, status, content_type, payload):\n    body = payload if isinstance(payload, bytes) else payload.encode(\"utf-8\")\n    self.send_response(status)\n    self.send_header(\"Content-Type\", content_type)\n    self.send_header(\"Content-Length\", str(len(body)))\n    self.send_header(\"Cache-Control\", \"no-store\")\n    for name, value in PROFILE_HEADERS[self.profile].items():\n        self.send_header(name, value)\n    self.end_headers()\n    if self.command != \"HEAD\":\n        self.wfile.write(body)\n\n\ndef create_server(profile=\"secure\", port=DEFAULT_PORT):\n    \"\"\"Create a server bound only to 127.0.0.1.\n\n    Port 0 is accepted for tests to ask the OS for an ephemeral port.\n    \"\"\"\n    if profile not in PROFILES:\n        raise ValueError(\n            \"Profile must be one of: \" + \", \".join(PROFILES) + \".\"\n        )\n    if type(port) is not int or not 0 <= port <= 65535:\n        raise ValueError(\"Port must be an integer between 0 and 65535.\")\n\n    handler = type(\n        f\"{profile.title()}SecurityHeadersHandler\",\n        (SecurityHeadersHandler,),\n        {\"profile\": profile},\n    )\n    return LabHTTPServer((HOST, port), handler)"
+    "code": "def _send(self, status, content_type, payload):\n    body = payload if isinstance(payload, bytes) else payload.encode(\"utf-8\")\n    self.send_response(status)\n    self.send_header(\"Content-Type\", content_type)\n    self.send_header(\"Content-Length\", str(len(body)))\n    self.send_header(\"Cache-Control\", \"no-store\")\n    for name, value in PROFILE_HEADERS[self.profile].items():\n        self.send_header(name, value)\n    self.end_headers()\n    if self.command != \"HEAD\":\n        self.wfile.write(body)\n\n\ndef create_server(profile=\"secure\", port=DEFAULT_PORT):\n    \"\"\"Create a server bound only to 127.0.0.1.\n\n    Port 0 is accepted for tests to ask the OS for an ephemeral port.\n    \"\"\"\n    if profile not in PROFILES:\n        raise ValueError(\n            \"Profile must be one of: \" + \", \".join(PROFILES) + \".\"\n        )\n    if type(port) is not int or not 0 \u003c= port \u003c= 65535:\n        raise ValueError(\"Port must be an integer between 0 and 65535.\")\n\n    handler = type(\n        f\"{profile.title()}SecurityHeadersHandler\",\n        (SecurityHeadersHandler,),\n        {\"profile\": profile},\n    )\n    return LabHTTPServer((HOST, port), handler)"
   },
   {
     "name": "INSPECT",
@@ -1869,7 +2109,7 @@
     "blurb": "The report asks the running server for /api/headers and /health, then compares what came back with what the profile declares. No hostnames are resolved: the base URL is built from 127.0.0.1 and the port you passed.",
     "blurb_tr": "Rapor çalışan sunucudan /api/headers ve /health ister, sonra dönen değeri profilin bildirdiğiyle karşılaştırır. Hiçbir ana bilgisayar adı çözülmez: temel URL 127.0.0.1 ve verdiğiniz porttan kurulur.",
     "command": "python3 -m lab.report --port 8766",
-    "code": "def _get_json(url, timeout=2):\n    with urlopen(url, timeout=timeout) as response:\n        raw = response.read(MAX_RESPONSE_BYTES + 1)\n        if len(raw) > MAX_RESPONSE_BYTES:\n            raise ValueError(\"response body exceeds the size limit\")\n        return (\n            response.status,\n            json.loads(raw.decode(\"utf-8\")),\n            response.headers,\n        )\n\n\ndef assess(port=8766, timeout=2):\n    \"\"\"Assess one explicitly selected loopback STYX-LAB port only.\"\"\"\n    if type(port) is not int or not 1 <= port <= 65535:\n        raise ValueError(\"Port must be an integer from 1 to 65535.\")\n    _validate_timeout(timeout)\n    base = f\"http://{HOST}:{port}\"\n    report = {\n        \"schema_version\": 2,\n        \"tool\": \"STYX-LAB\",\n        \"version\": VERSION,\n        \"created_at\": datetime.now(timezone.utc).isoformat(),\n        \"target\": base,\n        \"scope\": \"IPv4 loopback only; no external hosts contacted\",\n        \"checks\": [],\n        \"findings\": [],\n        \"finding_summary\": summarize([]),\n    }\n\n    try:\n        status, metadata, headers = _get_json(base + \"/api/headers\", timeout)\n        health_status, health, _ = _get_json(base + \"/health\", timeout)\n    except (OSError, ValueError, HTTPException) as exc:\n        # URLError/HTTPError are OSError; JSONDecodeError is ValueError;\n        # malformed HTTP framing raises http.client.HTTPException.\n        report[\"status\"] = \"unavailable\"\n        report[\"error\"] = f\"Could not obtain a valid local STYX-LAB response: {exc}\"\n        report[\"checks\"].append({\n            \"id\": \"endpoint-reachable\",\n            \"status\": \"fail\",\n            \"detail\": \"Local endpoint did not return the expected response.\",\n        })\n        return report\n\n    if not isinstance(health, dict) or not isinstance(metadata, dict):\n        report[\"status\"] = \"unavailable\"\n        report[\"error\"] = \"A local STYX-LAB endpoint returned JSON that was not an object.\"\n        report[\"checks\"].append({\n            \"id\": \"response-schema\",\n            \"status\": \"fail\",\n            \"detail\": \"The health and header metadata responses must be JSON objects.\",\n        })\n        return report\n\n    profile = health.get(\"profile\")\n    report[\"profile\"] = profile\n    report[\"checks\"].append({\n        \"id\": \"endpoint-reachable\",\n        \"status\": \"pass\" if status == 200 and health_status == 200 else \"fail\",\n        \"detail\": f\"/api/headers HTTP {status}; /health HTTP {health_status}\",\n    })\n    report[\"checks\"].append({\n        \"id\": \"health-profile\",\n        \"status\": \"pass\" if health.get(\"status\") == \"ok\" and profile in PROFILES else \"fail\",\n        \"detail\": f\"Health status={health.get('status')!r}; profile={profile!r}\",\n    })\n\n    expected_headers = PROFILE_HEADERS.get(profile, {})\n    metadata_profile_ok = metadata.get(\"profile\") == profile\n    report[\"checks\"].append({\n        \"id\": \"header-metadata-profile\",\n        \"status\": \"pass\" if metadata_profile_ok else \"fail\",\n        \"detail\": f\"Metadata profile={metadata.get('profile')!r}; health profile={profile!r}\",\n    })\n    metadata_headers_ok = metadata.get(\"headers\") == expected_headers\n    report[\"checks\"].append({\n        \"id\": \"header-metadata-values\",\n        \"status\": \"pass\" if metadata_headers_ok else \"fail\",\n        \"detail\": (\n            \"Header metadata matches the declared profile.\"\n            if metadata_headers_ok\n            else \"Header metadata does not match the declared profile.\"\n        ),\n    })\n\n    for name in SECURITY_HEADERS:\n        expected = expected_headers.get(name)\n        observed = headers.get(name)\n        passed = observed == expected\n        if expected is None:\n            detail = f\"Observed {observed!r}; expected header absent\"\n        else:\n            detail = f\"Observed {observed!r}; expected {expected!r}\"\n        report[\"checks\"].append({\n            \"id\": \"header:\" + name.lower(),\n            \"status\": \"pass\" if passed else \"fail\",\n            \"detail\": detail,\n        })\n\n    # Graded analysis of the values actually sent by the endpoint. This\n    # complements the exact-match checks: a header may match the profile and\n    # still be weak by design, which is exactly what the weak profile teaches.\n    report[\"findings\"] = analyze(headers)\n    report[\"finding_summary\"] = summarize(report[\"findings\"])\n\n    failures = sum(check[\"status\"] != \"pass\" for check in report[\"checks\"])\n    report[\"summary\"] = {\n        \"total\": len(report[\"checks\"]),\n        \"passed\": len(report[\"checks\"]) - failures,\n        \"failed\": failures,\n    }\n    report[\"status\"] = \"pass\" if failures == 0 else \"fail\"\n    report[\"interpretation\"] = INTERPRETATIONS.get(\n        profile,\n        \"PASS means the listed checks matched the observed local configuration. \"\n        \"It is not a full application security audit.\",\n    )\n    return report"
+    "code": "def _get_json(url, timeout=2):\n    with urlopen(url, timeout=timeout) as response:\n        raw = response.read(MAX_RESPONSE_BYTES + 1)\n        if len(raw) > MAX_RESPONSE_BYTES:\n            raise ValueError(\"response body exceeds the size limit\")\n        return (\n            response.status,\n            json.loads(raw.decode(\"utf-8\")),\n            response.headers,\n        )\n\n\ndef assess(port=8766, timeout=2):\n    \"\"\"Assess one explicitly selected loopback STYX-LAB port only.\"\"\"\n    if type(port) is not int or not 1 \u003c= port \u003c= 65535:\n        raise ValueError(\"Port must be an integer from 1 to 65535.\")\n    _validate_timeout(timeout)\n    base = f\"http://{HOST}:{port}\"\n    report = {\n        \"schema_version\": 2,\n        \"tool\": \"STYX-LAB\",\n        \"version\": VERSION,\n        \"created_at\": datetime.now(timezone.utc).isoformat(),\n        \"target\": base,\n        \"scope\": \"IPv4 loopback only; no external hosts contacted\",\n        \"checks\": [],\n        \"findings\": [],\n        \"finding_summary\": summarize([]),\n    }\n\n    try:\n        status, metadata, headers = _get_json(base + \"/api/headers\", timeout)\n        health_status, health, _ = _get_json(base + \"/health\", timeout)\n    except (OSError, ValueError, HTTPException) as exc:\n        # URLError/HTTPError are OSError; JSONDecodeError is ValueError;\n        # malformed HTTP framing raises http.client.HTTPException.\n        report[\"status\"] = \"unavailable\"\n        report[\"error\"] = f\"Could not obtain a valid local STYX-LAB response: {exc}\"\n        report[\"checks\"].append({\n            \"id\": \"endpoint-reachable\",\n            \"status\": \"fail\",\n            \"detail\": \"Local endpoint did not return the expected response.\",\n        })\n        return report\n\n    if not isinstance(health, dict) or not isinstance(metadata, dict):\n        report[\"status\"] = \"unavailable\"\n        report[\"error\"] = \"A local STYX-LAB endpoint returned JSON that was not an object.\"\n        report[\"checks\"].append({\n            \"id\": \"response-schema\",\n            \"status\": \"fail\",\n            \"detail\": \"The health and header metadata responses must be JSON objects.\",\n        })\n        return report\n\n    profile = health.get(\"profile\")\n    report[\"profile\"] = profile\n    report[\"checks\"].append({\n        \"id\": \"endpoint-reachable\",\n        \"status\": \"pass\" if status == 200 and health_status == 200 else \"fail\",\n        \"detail\": f\"/api/headers HTTP {status}; /health HTTP {health_status}\",\n    })\n    report[\"checks\"].append({\n        \"id\": \"health-profile\",\n        \"status\": \"pass\" if health.get(\"status\") == \"ok\" and profile in PROFILES else \"fail\",\n        \"detail\": f\"Health status={health.get('status')!r}; profile={profile!r}\",\n    })\n\n    # PROFILE_HEADERS is a dict; a malformed local server can return an\n    # unhashable JSON value such as a list for \"profile\". Keep the evidence,\n    # but never let lookups crash the assessment.\n    expected_headers = PROFILE_HEADERS.get(profile, {}) if isinstance(profile, str) else {}\n    metadata_profile_ok = metadata.get(\"profile\") == profile\n    report[\"checks\"].append({\n        \"id\": \"header-metadata-profile\",\n        \"status\": \"pass\" if metadata_profile_ok else \"fail\",\n        \"detail\": f\"Metadata profile={metadata.get('profile')!r}; health profile={profile!r}\",\n    })\n    metadata_headers_ok = metadata.get(\"headers\") == expected_headers\n    report[\"checks\"].append({\n        \"id\": \"header-metadata-values\",\n        \"status\": \"pass\" if metadata_headers_ok else \"fail\",\n        \"detail\": (\n            \"Header metadata matches the declared profile.\"\n            if metadata_headers_ok\n            else \"Header metadata does not match the declared profile.\"\n        ),\n    })\n\n    for name in SECURITY_HEADERS:\n        expected = expected_headers.get(name)\n        observed = headers.get(name)\n        passed = observed == expected\n        if expected is None:\n            detail = f\"Observed {observed!r}; expected header absent\"\n        else:\n            detail = f\"Observed {observed!r}; expected {expected!r}\"\n        report[\"checks\"].append({\n            \"id\": \"header:\" + name.lower(),\n            \"status\": \"pass\" if passed else \"fail\",\n            \"detail\": detail,\n        })\n\n    # Graded analysis of the values actually sent by the endpoint. This\n    # complements the exact-match checks: a header may match the profile and\n    # still be weak by design, which is exactly what the weak profile teaches.\n    report[\"findings\"] = analyze(headers)\n    report[\"finding_summary\"] = summarize(report[\"findings\"])\n    report[\"xray\"] = run_xray(headers.get(\"Content-Security-Policy\"), origin=base)\n\n    failures = sum(check[\"status\"] != \"pass\" for check in report[\"checks\"])\n    report[\"summary\"] = {\n        \"total\": len(report[\"checks\"]),\n        \"passed\": len(report[\"checks\"]) - failures,\n        \"failed\": failures,\n    }\n    report[\"status\"] = \"pass\" if failures == 0 else \"fail\"\n    report[\"interpretation\"] = INTERPRETATIONS.get(\n        profile if isinstance(profile, str) else \"\",\n        \"PASS means the listed checks matched the observed local configuration. \"\n        \"It is not a full application security audit.\",\n    )\n    return report"
   },
   {
     "name": "ASSESS",
@@ -1880,7 +2120,7 @@
     "blurb": "Exact-match checks ask whether the lab behaved as declared. The grader asks a different question: are the declared values safe? That second pass is where a PASS run can still produce eight findings.",
     "blurb_tr": "Tam eşleşme kontrolleri laboratuvarın tanımlı gibi davranıp davranmadığını sorar. Derecelendirici başka bir soru sorar: bildirilen değerler güvenli mi? İkinci geçiş, PASS bir koşunun yine de sekiz bulgu üretmesinin nedenidir.",
     "command": "python3 -m lab.report --port 8767 --fail-on medium",
-    "code": "def analyze(headers):\n    \"\"\"Return severity-ranked findings for the five training headers.\"\"\"\n    findings = []\n\n    # ---------------------------------------------------------------\n    # Content-Security-Policy\n    # ---------------------------------------------------------------\n    csp = _value(headers, CSP_HEADER)\n    if csp is None:\n        findings.append(\n            _finding(\n                \"csp-missing\",\n                \"MEDIUM\",\n                CSP_HEADER,\n                \"Content-Security-Policy is missing\",\n                \"Define a restrictive Content-Security-Policy for the application.\",\n            )\n        )\n    else:\n        findings.extend(_csp_findings(csp))\n\n    # ---------------------------------------------------------------\n    # X-Content-Type-Options\n    # ---------------------------------------------------------------\n    content_type_options = _value(headers, \"X-Content-Type-Options\")\n    if content_type_options is None:\n        findings.append(\n            _finding(\n                \"x-content-type-options-missing\",\n                \"LOW\",\n                \"X-Content-Type-Options\",\n                \"X-Content-Type-Options is missing\",\n                \"Send X-Content-Type-Options: nosniff.\",\n            )\n        )\n    elif content_type_options.lower() != \"nosniff\":\n        findings.append(\n            _finding(\n                \"x-content-type-options-value\",\n                \"LOW\",\n                \"X-Content-Type-Options\",\n                f\"X-Content-Type-Options is {content_type_options!r}, not 'nosniff'\",\n                \"Set X-Content-Type-Options to exactly nosniff.\",\n            )\n        )\n\n    # ---------------------------------------------------------------\n    # X-Frame-Options\n    # ---------------------------------------------------------------\n    frame_options = _value(headers, \"X-Frame-Options\")\n    if frame_options is None:\n        findings.append(\n            _finding(\n                \"x-frame-options-missing\",\n                \"LOW\",\n                \"X-Frame-Options\",\n                \"X-Frame-Options is missing\",\n                \"Send X-Frame-Options: DENY or SAMEORIGIN, or enforce frame-ancestors in CSP.\",\n            )\n        )\n    else:\n        normalized = frame_options.lower()\n        if normalized not in (\"deny\", \"sameorigin\"):\n            if normalized.startswith(\"allow-from\"):\n                findings.append(\n                    _finding(\n                        \"x-frame-options-deprecated\",\n                        \"INFO\",\n                        \"X-Frame-Options\",\n                        \"X-Frame-Options uses the obsolete ALLOW-FROM form\",\n                        \"Use CSP frame-ancestors instead of ALLOW-FROM.\",\n                    )\n                )\n            else:\n                findings.append(\n                    _finding(\n                        \"x-frame-options-value\",\n                        \"MEDIUM\",\n                        \"X-Frame-Options\",\n                        f\"X-Frame-Options has an invalid value: {frame_options!r}\",\n                        \"Use DENY or SAMEORIGIN; invalid values are ignored by browsers.\",\n                    )\n                )\n\n    # ---------------------------------------------------------------\n    # Referrer-Policy\n    # ---------------------------------------------------------------\n    referrer_policy = _value(headers, \"Referrer-Policy\")\n    if referrer_policy is None:\n        findings.append(\n            _finding(\n                \"referrer-policy-missing\",\n                \"LOW\",\n                \"Referrer-Policy\",\n                \"Referrer-Policy is missing\",\n                \"Send Referrer-Policy: strict-origin-when-cross-origin or stricter.\",\n            )\n        )\n    else:\n        policies = [\n            token.strip().lower()\n            for token in referrer_policy.split(\",\")\n            if token.strip()\n        ]\n        if \"unsafe-url\" in policies:\n            findings.append(\n                _finding(\n                    \"referrer-policy-unsafe-url\",\n                    \"MEDIUM\",\n                    \"Referrer-Policy\",\n                    \"Referrer-Policy uses unsafe-url and leaks full URLs\",\n                    \"Use strict-origin-when-cross-origin, same-origin, or no-referrer.\",\n                )\n            )\n        elif \"no-referrer-when-downgrade\" in policies:\n            findings.append(\n                _finding(\n                    \"referrer-policy-weak\",\n                    \"LOW\",\n                    \"Referrer-Policy\",\n                    \"Referrer-Policy uses the legacy no-referrer-when-downgrade value\",\n                    \"Prefer strict-origin-when-cross-origin or a stricter policy.\",\n                )\n            )\n        elif not any(policy in KNOWN_REFERRER_POLICIES for policy in policies):\n            findings.append(\n                _finding(\n                    \"referrer-policy-unrecognized\",\n                    \"LOW\",\n                    \"Referrer-Policy\",\n                    f\"Referrer-Policy has an unrecognized value: {referrer_policy!r}\",\n                    \"Use a standard Referrer-Policy value.\",\n                )\n            )\n\n    # ---------------------------------------------------------------\n    # Permissions-Policy\n    # ---------------------------------------------------------------\n    permissions_policy = _value(headers, \"Permissions-Policy\")\n    if permissions_policy is None:\n        findings.append(\n            _finding(\n                \"permissions-policy-missing\",\n                \"LOW\",\n                \"Permissions-Policy\",\n                \"Permissions-Policy is missing\",\n                \"Disable unused browser features explicitly, for example camera=(), microphone=().\",\n            )\n        )\n    elif \"*\" in permissions_policy:\n        findings.append(\n            _finding(\n                \"permissions-policy-wildcard\",\n                \"MEDIUM\",\n                \"Permissions-Policy\",\n                \"Permissions-Policy grants features to every origin (*)\",\n                \"Replace wildcard allowlists with explicit origins or empty allowlists.\",\n            )\n        )\n\n    return findings"
+    "code": "def analyze(headers):\n    \"\"\"Return severity-ranked findings for the five training headers.\"\"\"\n    findings = []\n\n    # ---------------------------------------------------------------\n    # Content-Security-Policy\n    # ---------------------------------------------------------------\n    csp = _value(headers, CSP_HEADER)\n    if csp is None:\n        findings.append(\n            _finding(\n                \"csp-missing\",\n                \"MEDIUM\",\n                CSP_HEADER,\n                \"Content-Security-Policy is missing\",\n                \"Define a restrictive Content-Security-Policy for the application.\",\n            )\n        )\n    else:\n        findings.extend(_csp_findings(csp))\n\n    # ---------------------------------------------------------------\n    # X-Content-Type-Options\n    # ---------------------------------------------------------------\n    content_type_options = _value(headers, \"X-Content-Type-Options\")\n    if content_type_options is None:\n        findings.append(\n            _finding(\n                \"x-content-type-options-missing\",\n                \"LOW\",\n                \"X-Content-Type-Options\",\n                \"X-Content-Type-Options is missing\",\n                \"Send X-Content-Type-Options: nosniff.\",\n            )\n        )\n    elif content_type_options.lower() != \"nosniff\":\n        findings.append(\n            _finding(\n                \"x-content-type-options-value\",\n                \"LOW\",\n                \"X-Content-Type-Options\",\n                f\"X-Content-Type-Options is {content_type_options!r}, not 'nosniff'\",\n                \"Set X-Content-Type-Options to exactly nosniff.\",\n            )\n        )\n\n    # ---------------------------------------------------------------\n    # X-Frame-Options\n    # ---------------------------------------------------------------\n    frame_options = _value(headers, \"X-Frame-Options\")\n    if frame_options is None:\n        findings.append(\n            _finding(\n                \"x-frame-options-missing\",\n                \"LOW\",\n                \"X-Frame-Options\",\n                \"X-Frame-Options is missing\",\n                \"Send X-Frame-Options: DENY or SAMEORIGIN, or enforce frame-ancestors in CSP.\",\n            )\n        )\n    else:\n        normalized = frame_options.lower()\n        if normalized not in (\"deny\", \"sameorigin\"):\n            if normalized.startswith(\"allow-from\"):\n                findings.append(\n                    _finding(\n                        \"x-frame-options-deprecated\",\n                        \"INFO\",\n                        \"X-Frame-Options\",\n                        \"X-Frame-Options uses the obsolete ALLOW-FROM form\",\n                        \"Use CSP frame-ancestors instead of ALLOW-FROM.\",\n                    )\n                )\n            else:\n                findings.append(\n                    _finding(\n                        \"x-frame-options-value\",\n                        \"MEDIUM\",\n                        \"X-Frame-Options\",\n                        f\"X-Frame-Options has an invalid value: {frame_options!r}\",\n                        \"Use DENY or SAMEORIGIN; invalid values are ignored by browsers.\",\n                    )\n                )\n\n    # ---------------------------------------------------------------\n    # Referrer-Policy\n    # ---------------------------------------------------------------\n    referrer_policy = _value(headers, \"Referrer-Policy\")\n    if referrer_policy is None:\n        findings.append(\n            _finding(\n                \"referrer-policy-missing\",\n                \"LOW\",\n                \"Referrer-Policy\",\n                \"Referrer-Policy is missing\",\n                \"Send Referrer-Policy: strict-origin-when-cross-origin or stricter.\",\n            )\n        )\n    else:\n        policies = [\n            token.strip().lower()\n            for token in referrer_policy.split(\",\")\n            if token.strip()\n        ]\n        if \"unsafe-url\" in policies:\n            findings.append(\n                _finding(\n                    \"referrer-policy-unsafe-url\",\n                    \"MEDIUM\",\n                    \"Referrer-Policy\",\n                    \"Referrer-Policy uses unsafe-url and leaks full URLs\",\n                    \"Use strict-origin-when-cross-origin, same-origin, or no-referrer.\",\n                )\n            )\n        elif \"no-referrer-when-downgrade\" in policies:\n            findings.append(\n                _finding(\n                    \"referrer-policy-weak\",\n                    \"LOW\",\n                    \"Referrer-Policy\",\n                    \"Referrer-Policy uses the legacy no-referrer-when-downgrade value\",\n                    \"Prefer strict-origin-when-cross-origin or a stricter policy.\",\n                )\n            )\n        elif not any(policy in KNOWN_REFERRER_POLICIES for policy in policies):\n            findings.append(\n                _finding(\n                    \"referrer-policy-unrecognized\",\n                    \"LOW\",\n                    \"Referrer-Policy\",\n                    f\"Referrer-Policy has an unrecognized value: {referrer_policy!r}\",\n                    \"Use a standard Referrer-Policy value.\",\n                )\n            )\n\n    # ---------------------------------------------------------------\n    # Permissions-Policy\n    # ---------------------------------------------------------------\n    permissions_policy = _value(headers, \"Permissions-Policy\")\n    if permissions_policy is None:\n        findings.append(\n            _finding(\n                \"permissions-policy-missing\",\n                \"LOW\",\n                \"Permissions-Policy\",\n                \"Permissions-Policy is missing\",\n                \"Disable unused browser features explicitly, for example camera=(), microphone=().\",\n            )\n        )\n    elif \"*\" in permissions_policy:\n        findings.append(\n            _finding(\n                \"permissions-policy-wildcard\",\n                \"MEDIUM\",\n                \"Permissions-Policy\",\n                \"Permissions-Policy grants features to every origin (*)\",\n                \"Replace wildcard allowlists with explicit origins or empty allowlists.\",\n            )\n        )\n\n    findings.sort(key=lambda item: SEVERITY_RANK.get(item[\"severity\"], len(SEVERITY_ORDER)))\n    return findings"
   },
   {
     "name": "REPORT",
@@ -1891,7 +2131,7 @@
     "blurb": "The same report is written twice: JSON for machines, Markdown for people. Both are written before the --fail-on gate decides the exit status, so a failed run still leaves evidence behind.",
     "blurb_tr": "Aynı rapor iki kez yazılır: makineler için JSON, insanlar için Markdown. İkisi de --fail-on kapısı çıkış koduna karar vermeden önce yazılır; başarısız koşu bile kanıt bırakır.",
     "command": "cat reports/latest-assessment.md",
-    "code": "def to_markdown(report):\n    lines = [\n        \"# STYX-LAB Local Security Assessment\",\n        \"\",\n        f\"- **Result:** `{report.get('status', 'unknown').upper()}`\",\n        f\"- **Version:** `{report.get('version', VERSION)}`\",\n        f\"- **Created (UTC):** `{report.get('created_at', 'unknown')}`\",\n        f\"- **Target:** `{report.get('target', 'unknown')}`\",\n        f\"- **Profile:** `{report.get('profile', 'unavailable')}`\",\n        f\"- **Scope:** {report.get('scope', 'local only')}\",\n        f\"- **Interpretation:** {report.get('interpretation', 'This report covers only the listed checks.')}\",\n        \"\",\n        \"## Checks\",\n        \"\",\n        \"| Check | Result | Evidence |\",\n        \"|---|---|---|\",\n    ]\n    for check in report.get(\"checks\", []):\n        detail = str(check.get(\"detail\", \"\")).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n        lines.append(f\"| `{check.get('id', 'unknown')}` | **{check.get('status', 'unknown').upper()}** | {detail} |\")\n\n    findings = report.get(\"findings\") or []\n    lines.extend([\"\", \"## Header Findings\", \"\"])\n    if findings:\n        lines.extend([\n            \"| Severity | Header | Finding | Remediation |\",\n            \"|---|---|---|---|\",\n        ])\n        for finding in findings:\n            severity = str(finding.get(\"severity\", \"INFO\")).upper()\n            header = str(finding.get(\"header\", \"\")).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n            message = str(finding.get(\"message\", \"\")).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n            remediation = str(finding.get(\"remediation\", \"\")).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n            lines.append(f\"| **{severity}** | {header} | {message} | {remediation} |\")\n    else:\n        lines.append(\"No header quality findings were produced.\")\n\n    if report.get(\"summary\"):\n        summary = report[\"summary\"]\n        lines.extend([\n            \"\",\n            \"## Summary\",\n            \"\",\n            f\"- Total checks: {summary['total']}\",\n            f\"- Passed: {summary['passed']}\",\n            f\"- Failed: {summary['failed']}\",\n        ])\n    if report.get(\"finding_summary\"):\n        finding_summary = report[\"finding_summary\"]\n        lines.extend([\n            f\"- Header findings: {finding_summary.get('total', 0)}\",\n            \"- By severity: \"\n            + \", \".join(\n                f\"{severity} {finding_summary.get(severity, 0)}\"\n                for severity in (\"CRITICAL\", \"HIGH\", \"MEDIUM\", \"LOW\", \"INFO\")\n            ),\n        ])\n    if report.get(\"fail_on\"):\n        lines.append(f\"- Fail-on threshold: `{report['fail_on']}`\")\n    if report.get(\"error\"):\n        lines.extend([\"\", \"## Error\", \"\", report[\"error\"]])\n    lines.extend([\n        \"\",\n        \"> This report is a local training check, not a full security audit.\",\n        \"> Review the application, test environment, and policies before making deployment decisions.\",\n        \"\",\n    ])\n    return \"\\n\".join(lines)\n\n\ndef write_reports(report, output_dir=Path(\"reports\")):\n    output_dir = Path(output_dir)\n    output_dir.mkdir(parents=True, exist_ok=True)\n    json_path = output_dir / \"latest-assessment.json\"\n    md_path = output_dir / \"latest-assessment.md\"\n    json_path.write_text(json.dumps(report, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n    md_path.write_text(to_markdown(report), encoding=\"utf-8\")\n    return json_path, md_path"
+    "code": "def to_markdown(report):\n    lines = [\n        \"# STYX-LAB Local Security Assessment\",\n        \"\",\n        f\"- **Result:** `{report.get('status', 'unknown').upper()}`\",\n        f\"- **Version:** `{report.get('version', VERSION)}`\",\n        f\"- **Created (UTC):** `{report.get('created_at', 'unknown')}`\",\n        f\"- **Target:** `{report.get('target', 'unknown')}`\",\n        f\"- **Profile:** `{report.get('profile', 'unavailable')}`\",\n        f\"- **Scope:** {report.get('scope', 'local only')}\",\n        f\"- **Interpretation:** {report.get('interpretation', 'This report covers only the listed checks.')}\",\n        \"\",\n        \"## Checks\",\n        \"\",\n        \"| Check | Result | Evidence |\",\n        \"|---|---|---|\",\n    ]\n    for check in report.get(\"checks\", []):\n        detail = _md_cell(check.get(\"detail\", \"\"))\n        lines.append(f\"| `{check.get('id', 'unknown')}` | **{check.get('status', 'unknown').upper()}** | {detail} |\")\n\n    findings = report.get(\"findings\") or []\n    lines.extend([\"\", \"## Header Findings\", \"\"])\n    if findings:\n        lines.extend([\n            \"| Severity | Header | Finding | Remediation |\",\n            \"|---|---|---|---|\",\n        ])\n        for finding in findings:\n            severity = str(finding.get(\"severity\", \"INFO\")).upper()\n            header = _md_cell(finding.get(\"header\", \"\"))\n            message = _md_cell(finding.get(\"message\", \"\"))\n            remediation = _md_cell(finding.get(\"remediation\", \"\"))\n            lines.append(f\"| **{severity}** | {header} | {message} | {remediation} |\")\n    else:\n        lines.append(\"No header quality findings were produced.\")\n\n    xray = report.get(\"xray\")\n    if isinstance(xray, dict):\n        xray_summary = xray.get(\"summary\") or {}\n        lines.extend([\n            \"\",\n            \"## CSP X-Ray\",\n            \"\",\n            f\"- **Attack probes blocked:** {xray_summary.get('attack_blocked', 0)}/{xray_summary.get('attack_total', 0)} (grade `{xray_summary.get('grade', 'n/a')}`)\",\n            f\"- **All probes:** {xray_summary.get('blocked', 0)} blocked, {xray_summary.get('allowed', 0)} allowed\",\n            f\"- **Origin:** `{_md_cell(xray.get('origin', ''))}`\",\n            \"- **Scope:** these probes describe illustrative requests against the lab origin; the grade is not a universal policy rating.\",\n            \"\",\n        ])\n        xray_probes = xray.get(\"probes\") or []\n        if xray_probes:\n            lines.extend([\n                \"| Probe | Request | Verdict | Directive | Why |\",\n                \"|---|---|---|---|---|\",\n            ])\n            for probe in xray_probes:\n                directive = probe.get(\"directive\") or \"—\"\n                lines.append(\n                    f\"| `{_md_cell(probe.get('id', 'probe'))}` | {_md_cell(probe.get('request', ''))} \"\n                    f\"| **{_md_cell(probe.get('verdict', 'BLOCK'))}** | {_md_cell(directive)} \"\n                    f\"| {_md_cell(probe.get('explanation', ''))} |\"\n                )\n        xray_findings = xray.get(\"findings\") or []\n        if xray_findings:\n            lines.extend([\n                \"\",\n                \"### CSP X-Ray Policy Audit\",\n                \"\",\n            ])\n            for finding in xray_findings:\n                lines.append(\n                    f\"- **{str(finding.get('severity', 'INFO')).upper()}** \"\n                    f\"`{_md_cell(finding.get('id', 'finding'))}`: \"\n                    f\"{_md_cell(finding.get('message', ''))} \"\n                    f\"_{_md_cell(finding.get('remediation', ''))}_\"\n                )\n\n    if report.get(\"summary\"):\n        summary = report[\"summary\"]\n        lines.extend([\n            \"\",\n            \"## Summary\",\n            \"\",\n            f\"- Total checks: {summary['total']}\",\n            f\"- Passed: {summary['passed']}\",\n            f\"- Failed: {summary['failed']}\",\n        ])\n    if report.get(\"finding_summary\"):\n        finding_summary = report[\"finding_summary\"]\n        lines.extend([\n            f\"- Header findings: {finding_summary.get('total', 0)}\",\n            \"- By severity: \"\n            + \", \".join(\n                f\"{severity} {finding_summary.get(severity, 0)}\"\n                for severity in (\"CRITICAL\", \"HIGH\", \"MEDIUM\", \"LOW\", \"INFO\")\n            ),\n        ])\n    if report.get(\"fail_on\"):\n        lines.append(f\"- Fail-on threshold: `{report['fail_on']}`\")\n    if report.get(\"error\"):\n        lines.extend([\"\", \"## Error\", \"\", report[\"error\"]])\n    lines.extend([\n        \"\",\n        \"> This report is a local training check, not a full security audit.\",\n        \"> Review the application, test environment, and policies before making deployment decisions.\",\n        \"\",\n    ])\n    return \"\\n\".join(lines)\n\n\ndef write_reports(report, output_dir=Path(\"reports\")):\n    output_dir = Path(output_dir)\n    output_dir.mkdir(parents=True, exist_ok=True)\n    json_path = output_dir / \"latest-assessment.json\"\n    md_path = output_dir / \"latest-assessment.md\"\n    json_path.write_text(json.dumps(report, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n    md_path.write_text(to_markdown(report), encoding=\"utf-8\")\n    return json_path, md_path"
   }
 ]</script>
 <script id="game-data" type="application/json">{
@@ -2024,6 +2264,659 @@
   },
   "secure_findings": 0
 }</script>
+<script id="xray-data" type="application/json">{
+  "order": [
+    "secure",
+    "weak",
+    "baseline"
+  ],
+  "profiles": {
+    "secure": {
+      "profile": "secure",
+      "policy": "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "origin": "http://127.0.0.1:8766",
+      "probes": [
+        {
+          "id": "inline-script",
+          "category": "attack",
+          "action": "script-inline",
+          "value": null,
+          "title": "Inline script",
+          "request": "\u003cscript>alert(1)\u003c/script>",
+          "allowed": false,
+          "directive": "default-src",
+          "source": null,
+          "reason": "blocked-by-source-list",
+          "explanation": "blocked by default-src: no nonce, matching hash, or 'unsafe-inline' permits this inline request.",
+          "ignored": [],
+          "verdict": "BLOCK"
+        },
+        {
+          "id": "eval",
+          "category": "attack",
+          "action": "script-eval",
+          "value": null,
+          "title": "Dynamic eval()",
+          "request": "eval('code')",
+          "allowed": false,
+          "directive": "default-src",
+          "source": null,
+          "reason": "blocked-by-source-list",
+          "explanation": "blocked by default-src: eval() requires 'unsafe-eval'.",
+          "ignored": [],
+          "verdict": "BLOCK"
+        },
+        {
+          "id": "remote-script",
+          "category": "attack",
+          "action": "script",
+          "value": "https://evil.example/xss.js",
+          "title": "Remote attacker script",
+          "request": "https://evil.example/xss.js",
+          "allowed": false,
+          "directive": "default-src",
+          "source": null,
+          "reason": "blocked-by-source-list",
+          "explanation": "blocked by default-src: https://evil.example/xss.js does not match any source in 'self'.",
+          "ignored": [],
+          "verdict": "BLOCK"
+        },
+        {
+          "id": "data-script",
+          "category": "attack",
+          "action": "script",
+          "value": "data:text/javascript,alert(1)",
+          "title": "data: script",
+          "request": "data:text/javascript,alert(1)",
+          "allowed": false,
+          "directive": "default-src",
+          "source": null,
+          "reason": "blocked-by-source-list",
+          "explanation": "blocked by default-src: data:text/javascript,alert(1) does not match any source in 'self'.",
+          "ignored": [],
+          "verdict": "BLOCK"
+        },
+        {
+          "id": "inline-style",
+          "category": "attack",
+          "action": "style-inline",
+          "value": null,
+          "title": "Inline style",
+          "request": "\u003cdiv style=\"...\">",
+          "allowed": false,
+          "directive": "default-src",
+          "source": null,
+          "reason": "blocked-by-source-list",
+          "explanation": "blocked by default-src: no nonce, matching hash, or 'unsafe-inline' permits this inline request.",
+          "ignored": [],
+          "verdict": "BLOCK"
+        },
+        {
+          "id": "exfil-connect",
+          "category": "attack",
+          "action": "connect",
+          "value": "https://evil.example/collect",
+          "title": "Exfiltration fetch",
+          "request": "https://evil.example/collect",
+          "allowed": false,
+          "directive": "default-src",
+          "source": null,
+          "reason": "blocked-by-source-list",
+          "explanation": "blocked by default-src: https://evil.example/collect does not match any source in 'self'.",
+          "ignored": [],
+          "verdict": "BLOCK"
+        },
+        {
+          "id": "evil-iframe",
+          "category": "attack",
+          "action": "frame",
+          "value": "https://evil.example/frame",
+          "title": "Embedded frame",
+          "request": "https://evil.example/frame",
+          "allowed": false,
+          "directive": "default-src",
+          "source": null,
+          "reason": "blocked-by-source-list",
+          "explanation": "blocked by default-src: https://evil.example/frame does not match any source in 'self'.",
+          "ignored": [],
+          "verdict": "BLOCK"
+        },
+        {
+          "id": "base-hijack",
+          "category": "attack",
+          "action": "base",
+          "value": "https://evil.example/",
+          "title": "Injected \u003cbase>",
+          "request": "\u003cbase href='https://evil.example/'>",
+          "allowed": false,
+          "directive": "base-uri",
+          "source": null,
+          "reason": "blocked-by-source-list",
+          "explanation": "blocked by base-uri: https://evil.example/ does not match any source in 'self'.",
+          "ignored": [],
+          "verdict": "BLOCK"
+        },
+        {
+          "id": "self-script",
+          "category": "compat",
+          "action": "script",
+          "value": "/app.js",
+          "title": "Same-origin script",
+          "request": "/app.js",
+          "allowed": true,
+          "directive": "default-src",
+          "source": "'self'",
+          "reason": "source-match",
+          "explanation": "allowed by default-src: http://127.0.0.1:8766/app.js matches 'self'.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "self-connect",
+          "category": "compat",
+          "action": "connect",
+          "value": "/api/headers",
+          "title": "Same-origin API",
+          "request": "/api/headers",
+          "allowed": true,
+          "directive": "default-src",
+          "source": "'self'",
+          "reason": "source-match",
+          "explanation": "allowed by default-src: http://127.0.0.1:8766/api/headers matches 'self'.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "cdn-image",
+          "category": "compat",
+          "action": "img",
+          "value": "https://images.example/logo.png",
+          "title": "Third-party image",
+          "request": "https://images.example/logo.png",
+          "allowed": false,
+          "directive": "default-src",
+          "source": null,
+          "reason": "blocked-by-source-list",
+          "explanation": "blocked by default-src: https://images.example/logo.png does not match any source in 'self'.",
+          "ignored": [],
+          "verdict": "BLOCK"
+        },
+        {
+          "id": "data-image",
+          "category": "compat",
+          "action": "img",
+          "value": "data:image/png;base64,iVBORw0KGgo=",
+          "title": "Inline data: image",
+          "request": "data:image/png;base64,...",
+          "allowed": false,
+          "directive": "default-src",
+          "source": null,
+          "reason": "blocked-by-source-list",
+          "explanation": "blocked by default-src: data:image/png;base64,iVBORw0KGgo= does not match any source in 'self'.",
+          "ignored": [],
+          "verdict": "BLOCK"
+        }
+      ],
+      "summary": {
+        "total": 12,
+        "allowed": 2,
+        "blocked": 10,
+        "attack_total": 8,
+        "attack_allowed": 0,
+        "attack_blocked": 8,
+        "compat_total": 4,
+        "compat_allowed": 2,
+        "compat_blocked": 2,
+        "grade": "A+"
+      },
+      "findings": []
+    },
+    "weak": {
+      "profile": "weak",
+      "policy": "default-src * 'unsafe-inline' 'unsafe-eval'; object-src *",
+      "origin": "http://127.0.0.1:8766",
+      "probes": [
+        {
+          "id": "inline-script",
+          "category": "attack",
+          "action": "script-inline",
+          "value": null,
+          "title": "Inline script",
+          "request": "\u003cscript>alert(1)\u003c/script>",
+          "allowed": true,
+          "directive": "default-src",
+          "source": "'unsafe-inline'",
+          "reason": "unsafe-inline",
+          "explanation": "allowed by default-src: 'unsafe-inline' permits this inline request.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "eval",
+          "category": "attack",
+          "action": "script-eval",
+          "value": null,
+          "title": "Dynamic eval()",
+          "request": "eval('code')",
+          "allowed": true,
+          "directive": "default-src",
+          "source": "'unsafe-eval'",
+          "reason": "unsafe-eval",
+          "explanation": "allowed by default-src: 'unsafe-eval' permits dynamic evaluation.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "remote-script",
+          "category": "attack",
+          "action": "script",
+          "value": "https://evil.example/xss.js",
+          "title": "Remote attacker script",
+          "request": "https://evil.example/xss.js",
+          "allowed": true,
+          "directive": "default-src",
+          "source": "*",
+          "reason": "source-match",
+          "explanation": "allowed by default-src: https://evil.example/xss.js matches *.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "data-script",
+          "category": "attack",
+          "action": "script",
+          "value": "data:text/javascript,alert(1)",
+          "title": "data: script",
+          "request": "data:text/javascript,alert(1)",
+          "allowed": false,
+          "directive": "default-src",
+          "source": null,
+          "reason": "blocked-by-source-list",
+          "explanation": "blocked by default-src: data:text/javascript,alert(1) does not match any source in * 'unsafe-inline' 'unsafe-eval'.",
+          "ignored": [],
+          "verdict": "BLOCK"
+        },
+        {
+          "id": "inline-style",
+          "category": "attack",
+          "action": "style-inline",
+          "value": null,
+          "title": "Inline style",
+          "request": "\u003cdiv style=\"...\">",
+          "allowed": true,
+          "directive": "default-src",
+          "source": "'unsafe-inline'",
+          "reason": "unsafe-inline",
+          "explanation": "allowed by default-src: 'unsafe-inline' permits this inline request.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "exfil-connect",
+          "category": "attack",
+          "action": "connect",
+          "value": "https://evil.example/collect",
+          "title": "Exfiltration fetch",
+          "request": "https://evil.example/collect",
+          "allowed": true,
+          "directive": "default-src",
+          "source": "*",
+          "reason": "source-match",
+          "explanation": "allowed by default-src: https://evil.example/collect matches *.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "evil-iframe",
+          "category": "attack",
+          "action": "frame",
+          "value": "https://evil.example/frame",
+          "title": "Embedded frame",
+          "request": "https://evil.example/frame",
+          "allowed": true,
+          "directive": "default-src",
+          "source": "*",
+          "reason": "source-match",
+          "explanation": "allowed by default-src: https://evil.example/frame matches *.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "base-hijack",
+          "category": "attack",
+          "action": "base",
+          "value": "https://evil.example/",
+          "title": "Injected \u003cbase>",
+          "request": "\u003cbase href='https://evil.example/'>",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no base-uri directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "self-script",
+          "category": "compat",
+          "action": "script",
+          "value": "/app.js",
+          "title": "Same-origin script",
+          "request": "/app.js",
+          "allowed": true,
+          "directive": "default-src",
+          "source": "*",
+          "reason": "source-match",
+          "explanation": "allowed by default-src: http://127.0.0.1:8766/app.js matches *.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "self-connect",
+          "category": "compat",
+          "action": "connect",
+          "value": "/api/headers",
+          "title": "Same-origin API",
+          "request": "/api/headers",
+          "allowed": true,
+          "directive": "default-src",
+          "source": "*",
+          "reason": "source-match",
+          "explanation": "allowed by default-src: http://127.0.0.1:8766/api/headers matches *.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "cdn-image",
+          "category": "compat",
+          "action": "img",
+          "value": "https://images.example/logo.png",
+          "title": "Third-party image",
+          "request": "https://images.example/logo.png",
+          "allowed": true,
+          "directive": "default-src",
+          "source": "*",
+          "reason": "source-match",
+          "explanation": "allowed by default-src: https://images.example/logo.png matches *.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "data-image",
+          "category": "compat",
+          "action": "img",
+          "value": "data:image/png;base64,iVBORw0KGgo=",
+          "title": "Inline data: image",
+          "request": "data:image/png;base64,...",
+          "allowed": false,
+          "directive": "default-src",
+          "source": null,
+          "reason": "blocked-by-source-list",
+          "explanation": "blocked by default-src: data:image/png;base64,iVBORw0KGgo= does not match any source in * 'unsafe-inline' 'unsafe-eval'.",
+          "ignored": [],
+          "verdict": "BLOCK"
+        }
+      ],
+      "summary": {
+        "total": 12,
+        "allowed": 10,
+        "blocked": 2,
+        "attack_total": 8,
+        "attack_allowed": 7,
+        "attack_blocked": 1,
+        "compat_total": 4,
+        "compat_allowed": 3,
+        "compat_blocked": 1,
+        "grade": "F"
+      },
+      "findings": [
+        {
+          "id": "xray-wildcard",
+          "severity": "HIGH",
+          "directive": "default-src, object-src",
+          "message": "Wildcard source (*) is allowed in default-src, object-src.",
+          "remediation": "Replace wildcard sources with explicit origins or 'self'."
+        },
+        {
+          "id": "xray-unsafe-eval",
+          "severity": "MEDIUM",
+          "directive": "default-src",
+          "message": "'unsafe-eval' in default-src permits eval() and dynamic code generation.",
+          "remediation": "Remove 'unsafe-eval' and refactor code that relies on dynamic evaluation."
+        },
+        {
+          "id": "xray-unsafe-inline",
+          "severity": "MEDIUM",
+          "directive": "default-src",
+          "message": "'unsafe-inline' in default-src permits inline scripts and styles.",
+          "remediation": "Use nonces or hashes instead of 'unsafe-inline'."
+        },
+        {
+          "id": "xray-base-uri-missing",
+          "severity": "LOW",
+          "directive": "base-uri",
+          "message": "base-uri is not restricted; injected \u003cbase> tags can redirect relative URLs.",
+          "remediation": "Add base-uri 'self' or base-uri 'none'."
+        },
+        {
+          "id": "xray-frame-ancestors-missing",
+          "severity": "LOW",
+          "directive": "frame-ancestors",
+          "message": "frame-ancestors is missing; clickjacking protection relies on other headers.",
+          "remediation": "Add frame-ancestors 'none' or an explicit list of trusted parents."
+        }
+      ]
+    },
+    "baseline": {
+      "profile": "baseline",
+      "policy": null,
+      "origin": "http://127.0.0.1:8766",
+      "probes": [
+        {
+          "id": "inline-script",
+          "category": "attack",
+          "action": "script-inline",
+          "value": null,
+          "title": "Inline script",
+          "request": "\u003cscript>alert(1)\u003c/script>",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no script-src-elem or script-src or default-src directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "eval",
+          "category": "attack",
+          "action": "script-eval",
+          "value": null,
+          "title": "Dynamic eval()",
+          "request": "eval('code')",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no script-src or default-src directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "remote-script",
+          "category": "attack",
+          "action": "script",
+          "value": "https://evil.example/xss.js",
+          "title": "Remote attacker script",
+          "request": "https://evil.example/xss.js",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no script-src-elem or script-src or default-src directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "data-script",
+          "category": "attack",
+          "action": "script",
+          "value": "data:text/javascript,alert(1)",
+          "title": "data: script",
+          "request": "data:text/javascript,alert(1)",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no script-src-elem or script-src or default-src directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "inline-style",
+          "category": "attack",
+          "action": "style-inline",
+          "value": null,
+          "title": "Inline style",
+          "request": "\u003cdiv style=\"...\">",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no style-src-elem or style-src or default-src directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "exfil-connect",
+          "category": "attack",
+          "action": "connect",
+          "value": "https://evil.example/collect",
+          "title": "Exfiltration fetch",
+          "request": "https://evil.example/collect",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no connect-src or default-src directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "evil-iframe",
+          "category": "attack",
+          "action": "frame",
+          "value": "https://evil.example/frame",
+          "title": "Embedded frame",
+          "request": "https://evil.example/frame",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no frame-src or child-src or default-src directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "base-hijack",
+          "category": "attack",
+          "action": "base",
+          "value": "https://evil.example/",
+          "title": "Injected \u003cbase>",
+          "request": "\u003cbase href='https://evil.example/'>",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no base-uri directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "self-script",
+          "category": "compat",
+          "action": "script",
+          "value": "/app.js",
+          "title": "Same-origin script",
+          "request": "/app.js",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no script-src-elem or script-src or default-src directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "self-connect",
+          "category": "compat",
+          "action": "connect",
+          "value": "/api/headers",
+          "title": "Same-origin API",
+          "request": "/api/headers",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no connect-src or default-src directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "cdn-image",
+          "category": "compat",
+          "action": "img",
+          "value": "https://images.example/logo.png",
+          "title": "Third-party image",
+          "request": "https://images.example/logo.png",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no img-src or default-src directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        },
+        {
+          "id": "data-image",
+          "category": "compat",
+          "action": "img",
+          "value": "data:image/png;base64,iVBORw0KGgo=",
+          "title": "Inline data: image",
+          "request": "data:image/png;base64,...",
+          "allowed": true,
+          "directive": null,
+          "source": null,
+          "reason": "unrestricted",
+          "explanation": "allowed: no img-src or default-src directive is present, so the request is unrestricted.",
+          "ignored": [],
+          "verdict": "ALLOW"
+        }
+      ],
+      "summary": {
+        "total": 12,
+        "allowed": 12,
+        "blocked": 0,
+        "attack_total": 8,
+        "attack_allowed": 8,
+        "attack_blocked": 0,
+        "compat_total": 4,
+        "compat_allowed": 4,
+        "compat_blocked": 0,
+        "grade": "F"
+      },
+      "findings": [
+        {
+          "id": "xray-no-policy",
+          "severity": "HIGH",
+          "directive": "Content-Security-Policy",
+          "message": "No Content-Security-Policy restricts this origin; every request is allowed.",
+          "remediation": "Start with a restrictive default-src such as default-src 'self'."
+        }
+      ]
+    }
+  }
+}</script>
 <script>
   const TR = {
     "rail.sub": "yerel güvenlik merkezi",
@@ -2032,33 +2925,34 @@
     "nav.loop": "döngü",
     "nav.headers": "başlıklar",
     "nav.findings": "asıl nokta",
+    "nav.xray": "CSP X-Ray",
     "nav.hunt": "başlık avı",
     "nav.edges": "sınırlar",
 
     "hero.kicker": "STYHQ // yerel güvenlik merkezi",
     "hero.h1": "Sayfayı sun.<br>Başlıkları oku.<br><em>Gerçeği derecelendir.</em>",
-    "hero.lede": "STYX-LAB yerel odaklı bir HTTP güvenlik başlıkları laboratuvarı. Üç profil, tek loopback sunucusu, dokuz kontrol. Sayfayı sunar, gerçekten döneni okur ve kanıtı yazıya döker.",
-    "hero.cta1": "Avı dene",
+    "hero.lede": "STYX-LAB yerel odaklı bir HTTP güvenlik başlıkları laboratuvarı. Üç profil, tek loopback sunucusu, dokuz kontrol ve çevrimdışı bir CSP X-Ray. Sayfayı sunar, gerçekten döneni okur, gerçeği derecelendirir ve kanıtı yazıya döker.",
+    "hero.cta1": "CSP X-Ray'i aç",
     "hero.cta2": "GitHub'da kaynak",
-    "hero.facts": "<b>4</b> modül &middot; <b>51</b> test &middot; <b>0</b> dış host",
+    "hero.facts": "<b>5</b> modül &middot; <b>98</b> test &middot; <b>0</b> dış host",
     "hero.stat1": "modül",
     "hero.stat2": "test",
     "hero.stat3": "dış host",
     "hero.respTitle": "yanıt / secure",
     "hero.respNote": "secure profilinin gerçekten gönderdiği başlık değerleri",
     "hero.stamp": "<b>0</b> bulgu",
-    "ticker.set": "◆ dokuz kontrol <span>◆</span> weak profilde sekiz bulgu <span>◆</span> 51 test <span>◆</span> tek loopback sunucusu <span>◆</span> sıfır dış host <span>◆</span>",
+    "ticker.set": "◆ dokuz kontrol <span>◆</span> weak profilde sekiz bulgu <span>◆</span> 12 CSP sondası <span>◆</span> 98 test <span>◆</span> tek loopback sunucusu <span>◆</span> sıfır dış host <span>◆</span>",
 
     "what.kicker": "nedir",
     "what.h2": "Dar bir iddiası olan küçük bir laboratuvar.",
-    "what.lede": "Tek bir işi baştan sona yapar: aynı sayfayı üç profilde sunar, gerçekten dönen başlıkları okur, her değeri derecelendirir ve kanıtı JSON ile Markdown olarak yazar.",
+    "what.lede": "Tek bir işi baştan sona yapar: aynı sayfayı üç profilde sunar, gerçekten dönen başlıkları okur, her değeri derecelendirir, CSP kararlarını çevrimdışı X-Ray ile simüle eder ve kanıtı JSON ile Markdown olarak yazar.",
     "what.p1t": "Sun",
     "what.p1": "<b>baseline</b> beş başlığın hiçbirini göndermez, <b>secure</b> eğitim değerlerini gönderir, <b>weak</b> ise bilerek yanlış değerler gönderir. Aynı işleyici hangi eşlemeyle başlatıldıysa onu okur.",
     "what.p2t": "İncele",
     "what.p2": "Rapor çalışan sunucudan başlıklarını ister, sonra dönen değeri profilin bildirdiğiyle karşılaştırır. Dokuz tam eşleşme kontrolü, hepsi yerel.",
     "what.p3t": "Derecelendir ve raporla",
     "what.p3": "İkinci geçiş her değeri derecelendirir. Makineler için JSON, insanlar için Markdown; ikisi de <b>--fail-on</b> kapısı çıkış koduna karar vermeden önce yazılır.",
-    "what.quote": "Amaç üretim sınıfı bir tarayıcıyla yarışmak değil. Amaç, tüm döngünün dört modüle sığması ve hepsini denetleyebilmeniz.",
+    "what.quote": "Amaç üretim sınıfı bir tarayıcıyla yarışmak değil. Amaç, tüm döngünün beş modüle sığması ve hepsini denetleyebilmeniz.",
 
     "loop.kicker": "döngü",
     "loop.h2": "Beş aşama, tek yön.",
@@ -2085,6 +2979,7 @@
     "sev.medium": "ORTA",
     "sev.low": "DÜŞÜK",
     "sev.none": "YOK",
+    "sev.info": "BİLGİ",
 
     "hunt.kicker": "başlık avı",
     "hunt.h2": "Artık derecelendirici sensin.",
@@ -2119,6 +3014,22 @@
     "profile.secure": "secure profili",
     "profile.baseline": "baseline profili",
 
+    "xray.kicker": "CSP X-Ray",
+    "xray.h2": "Tarayıcının neyi <em>engelleyeceğini</em> gör.",
+    "xray.lede": "Çevrimdışı CSP3 karar motoru: her istek için hangi yönergenin uygulandığını, kaynağın eşleşip eşleşmediğini ve nedenini söyler. Bir profil seçin; politika, on iki sonda ve politika denetimi <code>lab.xray.run_xray()</code> ile hesaplanan veriden güncellenir.",
+    "xray.blocked": "engellenen saldırı sondası",
+    "xray.policy": "Content-Security-Policy",
+    "xray.audit": "politika denetimi",
+    "xray.cli": "Kendi politikanızı deneyin:",
+    "xray.note": "Kararlar ve denetim mesajları bu sayfa üretilirken lab.xray.run_xray() ile hesaplanır. Sekmeler yalnızca önceden hesaplanmış üç profil arasında geçiş yapar; tarayıcıda ayrı bir CSP motoru çalışmaz. X-Ray çevrimdışıdır ve hiçbir ağ isteği yapmaz.",
+    "xray.block": "ENGELLE",
+    "xray.allow": "İZİN VER",
+    "xray.attack": "saldırı sondaları",
+    "xray.compat": "uyumluluk sondaları",
+    "xray.noPolicy": "(Content-Security-Policy başlığı gönderilmiyor)",
+    "xray.nofindings": "Politika denetimi temiz: bulgu yok.",
+    "xray.blockedWord": "engellendi",
+
     "edge.kicker": "sınırlar",
     "edge.h2": "Sınırlar aracın parçasıdır.",
     "edge.lede": "Sınırlarını saklayan bir araca ortasında güvenilmez. Bu, tam liste.",
@@ -2131,18 +3042,18 @@
     "edge4.b": "Güvenli weak profili yok.",
     "edge4.s": "Bilerek güvensizdir — asla dağıtmayın.",
 
-    "foot.mid": "yalnızca loopback · 51 test · Python 3.11–3.13",
+    "foot.mid": "yalnızca loopback · 98 test · Python 3.11–3.13",
     "foot.source": "kaynak"
   };
 
   const TITLES = {
     en: [
       "STYX-LAB — a local HTTP security headers lab",
-      "STYX-LAB serves one page under three profiles, reads the headers that actually came back, grades every value, and writes JSON and Markdown evidence. Loopback only."
+      "STYX-LAB serves one page under three profiles, reads the headers that actually came back, grades every value, simulates CSP decisions with an offline X-Ray, and writes JSON and Markdown evidence. Loopback only."
     ],
     tr: [
       "STYX-LAB — yerel HTTP güvenlik başlıkları laboratuvarı",
-      "STYX-LAB aynı sayfayı üç profilde sunar, gerçekten dönen başlıkları okur, her değeri derecelendirir ve kanıtı JSON ile Markdown olarak yazar. Yalnızca loopback."
+      "STYX-LAB aynı sayfayı üç profilde sunar, gerçekten dönen başlıkları okur, her değeri derecelendirir, CSP kararlarını çevrimdışı X-Ray ile simüle eder ve kanıtı JSON ile Markdown olarak yazar. Yalnızca loopback."
     ]
   };
 
@@ -2154,6 +3065,7 @@
     "sev.medium": "MEDIUM",
     "sev.low": "LOW",
     "sev.none": "NONE",
+    "sev.info": "INFO",
     "profile.weak": "weak profile",
     "profile.secure": "secure profile",
     "profile.baseline": "baseline profile",
@@ -2172,7 +3084,14 @@
     "hunt.retry": "One more pass.",
     "hunt.nofindings": "The grader stays quiet: no findings.",
     "hunt.next": "Next header",
-    "hunt.finish": "See the score"
+    "hunt.finish": "See the score",
+    "xray.block": "BLOCK",
+    "xray.allow": "ALLOW",
+    "xray.attack": "attack probes",
+    "xray.compat": "compatibility probes",
+    "xray.noPolicy": "(no Content-Security-Policy header sent)",
+    "xray.nofindings": "Policy audit is clean: no findings.",
+    "xray.blockedWord": "blocked"
   };
 
   const FINDING_TR = {
@@ -2186,8 +3105,44 @@
     "permissions-policy-wildcard": "Permissions-Policy her kaynağa (*) özellik veriyor"
   };
 
+  const XRAY_PROBE_TR = {
+    "inline-script": "Satır içi betik",
+    "eval": "Dinamik eval()",
+    "remote-script": "Uzak saldırgan betiği",
+    "data-script": "data: betiği",
+    "inline-style": "Satır içi stil",
+    "exfil-connect": "Sızdırma fetch isteği",
+    "evil-iframe": "Gömülü çerçeve",
+    "base-hijack": "Enjekte edilmiş <base>",
+    "self-script": "Aynı köken betiği",
+    "self-connect": "Aynı köken API",
+    "cdn-image": "Üçüncü taraf görseli",
+    "data-image": "Satır içi data: görseli"
+  };
+
+  const XRAY_FINDING_TR = {
+    "xray-no-policy": "Content-Security-Policy yok; hiçbir istek kısıtlanmıyor.",
+    "xray-duplicate-directive": "Yinelenen yönerge; tarayıcı sonraki kopyaları yok sayar.",
+    "xray-no-default-src": "default-src eksik; açık kuralı olmayan yönergeler kısıtsız kalır.",
+    "xray-unsafe-inline-ignored": "'unsafe-inline' bir nonce, hash veya 'strict-dynamic' nedeniyle yok sayılıyor.",
+    "xray-unsafe-inline": "'unsafe-inline' satır içi betiklere veya stillere izin veriyor.",
+    "xray-unsafe-eval": "'unsafe-eval' eval() ve dinamik kod üretimine izin veriyor.",
+    "xray-wildcard": "Joker kaynak (*) bir veya daha fazla yönergede açık.",
+    "xray-insecure-source": "Politika düz HTTP kaynaklarına izin veriyor.",
+    "xray-data-script": "Betik yönergesi data: URI'lerine izin veriyor.",
+    "xray-blob-script": "Betik yönergesi blob: URI'lerine izin veriyor.",
+    "xray-frame-ancestors-missing": "frame-ancestors eksik; clickjacking koruması başka başlıklara kalıyor.",
+    "xray-base-uri-missing": "base-uri kısıtlı değil; enjekte edilen <base> göreli URL'leri saptırabilir.",
+    "xray-none-combined": "'none' başka kaynaklarla birlikte kullanılmış; yok sayılır.",
+    "xray-strict-dynamic-ignores-sources": "'strict-dynamic' host, scheme ve 'self' kaynaklarını betiklerde yok sayar.",
+    "xray-invalid-nonce": "Geçersiz base64 nonce.",
+    "xray-short-nonce": "Nonce 128 bitten kısa.",
+    "xray-empty-directive": "Boş kaynak listesi bu yönergeye giren her isteği engeller."
+  };
+
   const stages = JSON.parse(document.getElementById("stage-data").textContent);
   const game = JSON.parse(document.getElementById("game-data").textContent);
+  const xrayData = JSON.parse(document.getElementById("xray-data").textContent);
   const rounds = game.rounds;
 
   const stageList = document.getElementById("stage-list");
@@ -2223,6 +3178,14 @@
   const RING_LENGTH = 2 * Math.PI * 52;
   ringFill.style.strokeDasharray = String(RING_LENGTH);
   ringFill.style.strokeDashoffset = String(RING_LENGTH);
+  const xrayProfileButtons = [...document.querySelectorAll("#xray-profiles button")];
+  const xrayPolicy = document.getElementById("xray-policy");
+  const xrayMatrix = document.getElementById("xray-matrix");
+  const xrayFindings = document.getElementById("xray-findings");
+  const xrayFindingCount = document.getElementById("xray-finding-count");
+  const xrayBlocked = document.getElementById("xray-blocked");
+  const xrayGrade = document.getElementById("xray-grade");
+  let xrayProfile = "secure";
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -2546,6 +3509,144 @@
     }
   });
 
+  /* --------------------------------------------------------------- xray */
+
+  const xrayTitle = (probe) => (
+    lang === "tr" && XRAY_PROBE_TR[probe.id] ? XRAY_PROBE_TR[probe.id] : probe.title
+  );
+
+  function xrayWhy(probe) {
+    if (lang !== "tr") return probe.explanation;
+    const d = probe.directive;
+    switch (probe.reason) {
+      case "unrestricted":
+        return "İlgili yönerge yok; istek kısıtlanmamış sayılır ve izin verilir.";
+      case "empty-source-list":
+        return d + " boş kaynak listesine sahip; istek engellenir.";
+      case "nonce":
+        return d + ": eşleşen " + probe.source + " nonce'ı taşınıyor, izin verilir.";
+      case "hash":
+        return d + ": eşleşen " + probe.source + " hash'i taşınıyor, izin verilir.";
+      case "unsafe-inline":
+        return d + ": 'unsafe-inline' bu satır içi isteğe izin verir.";
+      case "unsafe-inline-ignored":
+        return d + ": nonce, hash veya 'strict-dynamic' bulunduğu için 'unsafe-inline' yok sayılır; istek engellenir.";
+      case "unsafe-eval":
+        return d + ": 'unsafe-eval' dinamik değerlendirmeye izin verir.";
+      case "strict-dynamic":
+        return probe.allowed
+          ? d + ": 'strict-dynamic' güvenilir bu betik isteğine izin verir."
+          : d + ": 'strict-dynamic' ayrıştırıcı tarafından eklenen betiklerde host, scheme ve 'self' kaynaklarını yok sayar; istek engellenir.";
+      case "source-match":
+        return d + ": istek " + probe.source + " kaynağıyla eşleşiyor, izin verilir.";
+      case "blocked-by-source-list":
+        return d + " kaynak listesindeki hiçbir kaynakla eşleşmiyor; istek engellenir.";
+      default:
+        return probe.explanation;
+    }
+  }
+
+  function renderXray() {
+    const entry = xrayData.profiles[xrayProfile];
+    xrayProfileButtons.forEach((button) => {
+      button.setAttribute("aria-selected", String(button.dataset.profile === xrayProfile));
+    });
+    xrayPolicy.textContent = entry.policy == null ? t("xray.noPolicy") : entry.policy;
+    xrayBlocked.textContent = entry.summary.attack_blocked + "/" + entry.summary.attack_total;
+    xrayBlocked.dataset.lost = String(entry.summary.attack_blocked < entry.summary.attack_total);
+    xrayGrade.textContent = entry.summary.grade;
+    xrayGrade.dataset.grade = entry.summary.grade;
+
+    xrayMatrix.replaceChildren();
+    [["attack", "xray.attack"], ["compat", "xray.compat"]].forEach(([category, key]) => {
+      const probes = entry.probes.filter((probe) => probe.category === category);
+      if (!probes.length) return;
+      const head = document.createElement("p");
+      head.className = "xray-group-head";
+      const label = document.createElement("span");
+      label.textContent = t(key);
+      const count = document.createElement("b");
+      const blocked = probes.filter((probe) => !probe.allowed).length;
+      count.textContent = blocked + " / " + probes.length + " " + t("xray.blockedWord");
+      head.append(label, count);
+      xrayMatrix.appendChild(head);
+
+      probes.forEach((probe) => {
+        const card = document.createElement("article");
+        card.className = "xray-probe";
+        card.dataset.verdict = probe.allowed ? "allow" : "block";
+        card.setAttribute("role", "listitem");
+
+        const top = document.createElement("div");
+        top.className = "xp-top";
+        const verdict = document.createElement("span");
+        verdict.className = "xp-verdict";
+        verdict.textContent = t(probe.allowed ? "xray.allow" : "xray.block");
+        const id = document.createElement("span");
+        id.className = "xp-id";
+        id.textContent = probe.id;
+        top.append(verdict, id);
+
+        const title = document.createElement("p");
+        title.className = "xp-title";
+        title.textContent = xrayTitle(probe);
+
+        const req = document.createElement("code");
+        req.className = "xp-req";
+        req.textContent = probe.request || probe.value || probe.action;
+
+        const why = document.createElement("p");
+        why.className = "xp-why";
+        why.textContent = xrayWhy(probe);
+
+        card.append(top, title, req, why);
+        xrayMatrix.appendChild(card);
+      });
+    });
+
+    xrayFindings.replaceChildren();
+    const findings = entry.findings || [];
+    xrayFindingCount.textContent = String(findings.length);
+    if (!findings.length) {
+      const clean = document.createElement("li");
+      clean.className = "nofind";
+      clean.textContent = t("xray.nofindings");
+      xrayFindings.appendChild(clean);
+      return;
+    }
+    findings.forEach((finding) => {
+      const item = document.createElement("li");
+      const severity = String(finding.severity || "INFO").toLowerCase();
+      item.dataset.sev = severity;
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = t("sev." + severity);
+      const msg = document.createElement("span");
+      msg.className = "msg";
+      msg.textContent = (lang === "tr" && XRAY_FINDING_TR[finding.id])
+        ? XRAY_FINDING_TR[finding.id]
+        : finding.message;
+      item.append(tag, msg);
+      xrayFindings.appendChild(item);
+    });
+  }
+
+  xrayProfileButtons.forEach((button, index) => {
+    button.addEventListener("click", () => {
+      xrayProfile = button.dataset.profile;
+      renderXray();
+    });
+    button.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      const step = event.key === "ArrowRight" ? 1 : -1;
+      const next = (index + step + xrayProfileButtons.length) % xrayProfileButtons.length;
+      xrayProfileButtons[next].focus();
+      xrayProfile = xrayProfileButtons[next].dataset.profile;
+      renderXray();
+    });
+  });
+
   /* --------------------------------------------------------------- language */
 
   function applyLang(next) {
@@ -2585,6 +3686,7 @@
 
     select(currentIndex, false);
     renderGame();
+    renderXray();
 
     try { localStorage.setItem("styx-lang", next); } catch { /* private mode */ }
   }

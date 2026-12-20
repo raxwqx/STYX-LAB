@@ -14,9 +14,15 @@ STYX-LAB is intentionally local-first and dependency-free at runtime.
   It checks lab health endpoints instead of treating any open port as healthy.
 - `lab/report.py` checks one explicitly selected loopback port and produces
   JSON and Markdown evidence reports. It does not resolve or contact remote hosts.
-- `tests/` validates HTTP behavior, report output, UI startup, and source layout.
-- `tools/make_site.py` builds `docs/index.html`, the interactive pipeline. The
-  page pulls each stage from the modules with `inspect`; the `site` job in CI
+  Each assessment also embeds the `lab.xray` result for the observed CSP.
+- `lab/xray.py` is the offline CSP X-Ray: a pure CSP3 source-list matcher,
+  12 deterministic attack/compatibility probes, a scoped grade, and a
+  policy audit. It performs no network requests and is not a browser engine.
+- `tests/` validates HTTP behavior, report output, CSP matching, UI startup,
+  and source layout.
+- `tools/make_site.py` builds `docs/index.html`, the interactive pipeline and
+  X-Ray page. The page pulls each stage from the modules with `inspect` and
+  precomputes X-Ray profiles with `lab.xray.run_xray()`; the `site` job in CI
   rebuilds it and fails if the committed page is stale.
 - `.github/workflows/tests.yml` runs regression tests on supported Python versions.
 - `.github/workflows/pages.yml` publishes `docs/` to GitHub Pages.
@@ -39,3 +45,14 @@ Selecting a stage shows its source and the command that runs it.
 3. A report records observed headers, health metadata, check results, graded
    findings, timestamp, target port, and summary.
 4. Automated tests validate baseline, secure, and weak profile behavior.
+5. For each observed policy, `lab.xray` evaluates concrete probes and audits
+   the CSP; the report stores that evidence and the website renders precomputed
+   results without reimplementing the matcher in JavaScript.
+
+## CSP X-Ray boundaries
+
+The X-Ray models source-list matching (`'self'`, schemes, hosts, ports, paths,
+nonces, hashes, `'strict-dynamic'`) and directive fallback chains closely enough
+to teach and review policies. It does not execute scripts, parse HTML, detect
+script gadgets, or test real browser quirks. Its grade describes only the
+built-in attack probes against the lab origin.

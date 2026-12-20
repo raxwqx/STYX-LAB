@@ -28,5 +28,5 @@
         font-size="12" letter-spacing="1" fill="#7d8ea4">loopback only &#183; no external hosts contacted</text>
   <text x="1208" y="222" text-anchor="end"
         font-family="Fira Code, DejaVu Sans Mono, monospace" font-size="11"
-        letter-spacing="1" fill="#6f8198">v1.1.0</text>
+        letter-spacing="1" fill="#6f8198">v1.2.0</text>
 </svg>

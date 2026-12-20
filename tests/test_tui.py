@@ -1,4 +1,5 @@
 import io
+import json
 import os
 from pathlib import Path
 import re
@@ -28,8 +29,10 @@ class FakeResponse:
     def __init__(self, body):
         self._body = body
 
-    def read(self):
-        return self._body
+    def read(self, size=-1):
+        if size is None or size < 0:
+            return self._body
+        return self._body[:size]
 
     def __enter__(self):
         return self
@@ -156,6 +159,36 @@ class HealthProbeTests(unittest.TestCase):
     def test_malformed_http_framing_returns_none(self):
         with patch("lab.tui.urlopen", side_effect=HTTPException("bad status line")):
             self.assertIsNone(health(8766))
+
+    def test_non_printable_or_oversized_profile_becomes_unknown(self):
+        for profile in ("secure\x1b[31m", "x" * 33):
+            body = json.dumps({"status": "ok", "profile": profile}).encode("utf-8")
+            with self.subTest(profile=profile), patch(
+                "lab.tui.urlopen", return_value=FakeResponse(body)
+            ):
+                self.assertEqual(health(8766), "unknown")
+
+    def test_oversized_health_response_is_rejected(self):
+        body = b"{" + b" " * 70000 + b"}"
+        with patch("lab.tui.urlopen", return_value=FakeResponse(body)):
+            self.assertIsNone(health(8766))
+
+    def test_control_deck_opens_csp_xray(self):
+        env = os.environ.copy()
+        env["STYXLAB_NO_ANIMATION"] = "1"
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "lab" / "tui.py")],
+            input="7\n1\n\n0\n",
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+            env=env,
+            timeout=10,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("CSP X-RAY", result.stdout)
+        self.assertIn("Attack probes blocked: 8/8 (grade A+)", result.stdout)
 
 
 if __name__ == "__main__":

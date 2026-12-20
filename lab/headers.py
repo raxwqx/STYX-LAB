@@ -71,13 +71,19 @@ def _finding(identifier, severity, header, message, remediation):
 
 
 def _csp_directives(value):
-    """Parse a CSP string into ``{directive: [tokens]}`` (lower-cased)."""
+    """Parse a CSP string into ``{directive: [tokens]}`` (lower-cased).
+
+    As in browsers, the first copy of a duplicated directive wins.
+    """
     directives = {}
     for part in str(value).split(";"):
         tokens = part.split()
         if not tokens:
             continue
-        directives[tokens[0].lower()] = [token.lower() for token in tokens[1:]]
+        name = tokens[0].lower()
+        if name in directives:
+            continue
+        directives[name] = [token.lower() for token in tokens[1:]]
     return directives
 
 
@@ -101,10 +107,13 @@ def _csp_findings(value):
             )
         )
 
-    script_like = directives.get("default-src", []) + directives.get("script-src", [])
-    style_like = directives.get("default-src", []) + directives.get("style-src", [])
+    # script-src and style-src override default-src for their directive
+    # kinds; concatenating them would blame unsafe-inline on a directive that
+    # the policy explicitly overrides.
+    script_sources = directives.get("script-src", directives.get("default-src", []))
+    style_sources = directives.get("style-src", directives.get("default-src", []))
 
-    if "'unsafe-inline'" in script_like or "'unsafe-inline'" in style_like:
+    if "'unsafe-inline'" in script_sources or "'unsafe-inline'" in style_sources:
         findings.append(
             _finding(
                 "csp-unsafe-inline",
@@ -115,7 +124,7 @@ def _csp_findings(value):
             )
         )
 
-    if "'unsafe-eval'" in script_like:
+    if "'unsafe-eval'" in script_sources:
         findings.append(
             _finding(
                 "csp-unsafe-eval",
@@ -311,6 +320,7 @@ def analyze(headers):
             )
         )
 
+    findings.sort(key=lambda item: SEVERITY_RANK.get(item["severity"], len(SEVERITY_ORDER)))
     return findings
 
 

@@ -19,9 +19,13 @@ class ProjectStructureTests(unittest.TestCase):
             "docs/methodology/README.md", "docs/scenarios/TEMPLATE.md",
             "docs/scenarios/web-security-headers.md", "lab/__init__.py",
             "lab/headers.py", "lab/web/__init__.py", "lab/web/security_headers_lab.py",
-            "lab/report.py", "lab/tui.py", "tests/test_headers.py",
+            "lab/report.py", "lab/tui.py", "lab/xray.py", "tests/test_headers.py",
             "tests/test_tui.py", "tests/test_project_structure.py",
             "tests/test_security_headers_lab.py", "tests/test_report.py",
+            "tests/test_xray.py", "tools/make_site.py", "tools/site_template.html",
+            "tools/make_assets.py", "docs/index.html", "docs/ARCHITECTURE.md",
+            "assets/hero.svg", "assets/pipeline.svg", "assets/divider.svg",
+            "assets/demo.gif", "assets/demo.mp4", "assets/styx-mark.png",
         ]
         for name in required:
             with self.subTest(path=name):
@@ -39,33 +43,64 @@ class ProjectStructureTests(unittest.TestCase):
                 ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
 
     def test_release_versions_are_consistent(self):
-        self.assertEqual(__version__, "1.1.0")
+        self.assertEqual(__version__, "1.2.0")
         self.assertEqual(VERSION, __version__)
         self.assertEqual(APP_VERSION, __version__)
+        pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+        self.assertIn(f'version = "{__version__}"', pyproject)
+        self.assertIn(f"version: {__version__}", citation)
+        self.assertIn('styx-lab-xray = "lab.xray:main"', pyproject)
 
     def test_install_script_covers_every_referenced_file(self):
         script = (ROOT / "install-to-repo.sh").read_text(encoding="utf-8")
         for name in (
             "README_TR.md",
             "assets/styx-lab-logo.png",
+            "assets/hero.svg",
+            "assets/pipeline.svg",
+            "assets/demo.gif",
+            "assets/demo.mp4",
+            "assets/divider.svg",
+            "assets/styx-mark.png",
             ".github/FUNDING.yml",
             "install-to-repo.sh",
+            "lab/xray.py",
+            "tests/test_xray.py",
+            "tools/make_assets.py",
+            "tools/make_site.py",
+            "tools/site_template.html",
+            "docs/index.html",
         ):
             with self.subTest(path=name):
                 self.assertIn(name, script, f"install-to-repo.sh omits {name}")
 
     def test_readme_describes_real_features(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        for phrase in (
-            "lab/tui.py",
-            "lab.report",
-            "127.0.0.1",
-            "unittest",
-            "weak",
-            "--fail-on",
+        for name in ("README.md", "README_TR.md"):
+            readme = (ROOT / name).read_text(encoding="utf-8")
+            for phrase in (
+                "lab/tui.py",
+                "lab.report",
+                "127.0.0.1",
+                "unittest",
+                "weak",
+                "--fail-on",
+                "lab.xray",
+                "X-Ray",
+            ):
+                with self.subTest(path=name, phrase=phrase):
+                    self.assertIn(phrase, readme)
+
+    def test_generated_site_contains_the_xray_lab(self):
+        page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        for snippet in (
+            'id="xray"',
+            "xray-data",
+            "X-Ray",
+            "Attack probes blocked",
         ):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, readme)
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, page)
 
 
 if __name__ == "__main__":

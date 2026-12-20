@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.2.0 - 2026-12-20
+
+### Added
+
+- New offline **CSP X-Ray** in `lab/xray.py` (`python3 -m lab.xray` /
+  `styx-lab-xray`): a stdlib-only CSP3 source-list matcher with directive
+  fallback chains, nonce/hash and `'strict-dynamic'` handling, scheme upgrades,
+  host/port/path wildcards, and browser-style `'unsafe-inline'` suppression.
+- A deterministic 12-probe matrix (8 attack + 4 compatibility probes) with a
+  scoped `A+`–`F` grade based on blocked attack probes, plus severity-ranked
+  policy audit findings and remediation hints.
+- X-Ray CLI options `--policy`, `--policy-file`, `--profile`, `--report`,
+  `--origin`, `--test ACTION[:VALUE]`, `--json`, and
+  `--fail-on {none,low,medium,high,critical}`.
+- Assessment reports now include `xray` evidence in JSON and a "CSP X-Ray"
+  section (probe table and audit findings) in Markdown. The terminal control
+  deck exposes X-Ray as menu option `[7]`.
+- The generated website now has an interactive CSP X-Ray section driven by
+  precomputed `lab.xray.run_xray()` data, with secure/weak/baseline policy
+  tabs, probe decisions, grades, and audit findings in English and Turkish.
+- New `tests/test_xray.py` covering parser/matcher semantics, probes, audit
+  rules, CLI gates, report integration, and malformed inputs; 98 tests total.
+
+### Fixed
+
+- `lab.headers` no longer flags `'unsafe-inline'`/`'unsafe-eval'` from
+  `default-src` when `script-src`/`style-src` explicitly overrides it, and
+  duplicate CSP directives now keep the first occurrence as browsers do.
+- `lab.headers.analyze()` now returns findings in deterministic severity order.
+- `lab.report.assess()` no longer crashes on unhashable JSON `profile` values
+  (such as a list or object) returned by a malformed local service.
+- Markdown report cells now escape backslashes, pipes, and line breaks
+  consistently, including X-Ray probe and audit rows.
+- `lab.tui.health()` now bounds response reads to 64 KB and rejects
+  non-printable or oversized profile strings before displaying them.
+- `install-to-repo.sh` now ships the missing assets, tools, website,
+  `docs/index.html`, `lab/xray.py`, `tests/test_xray.py`, and the Pages
+  workflow.
+
 ## 1.1.0 - 2026-11-22
 
 ### Added

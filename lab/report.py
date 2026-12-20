@@ -16,6 +16,7 @@ from lab.web.security_headers_lab import (
     SECURITY_HEADERS,
     VERSION,
 )
+from lab.xray import run_xray
 
 MAX_RESPONSE_BYTES = 1_000_000
 MAX_TIMEOUT = 30.0
@@ -115,7 +116,10 @@ def assess(port=8766, timeout=2):
         "detail": f"Health status={health.get('status')!r}; profile={profile!r}",
     })
 
-    expected_headers = PROFILE_HEADERS.get(profile, {})
+    # PROFILE_HEADERS is a dict; a malformed local server can return an
+    # unhashable JSON value such as a list for "profile". Keep the evidence,
+    # but never let lookups crash the assessment.
+    expected_headers = PROFILE_HEADERS.get(profile, {}) if isinstance(profile, str) else {}
     metadata_profile_ok = metadata.get("profile") == profile
     report["checks"].append({
         "id": "header-metadata-profile",
@@ -152,6 +156,7 @@ def assess(port=8766, timeout=2):
     # still be weak by design, which is exactly what the weak profile teaches.
     report["findings"] = analyze(headers)
     report["finding_summary"] = summarize(report["findings"])
+    report["xray"] = run_xray(headers.get("Content-Security-Policy"), origin=base)
 
     failures = sum(check["status"] != "pass" for check in report["checks"])
     report["summary"] = {
@@ -161,11 +166,18 @@ def assess(port=8766, timeout=2):
     }
     report["status"] = "pass" if failures == 0 else "fail"
     report["interpretation"] = INTERPRETATIONS.get(
-        profile,
+        profile if isinstance(profile, str) else "",
         "PASS means the listed checks matched the observed local configuration. "
         "It is not a full application security audit.",
     )
     return report
+
+
+def _md_cell(value):
+    """Make *value* safe inside a Markdown table cell."""
+    text = str(value)
+    text = text.replace("\\", "\\\\").replace("|", "\\|")
+    return text.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
 
 
 def to_markdown(report):
@@ -186,7 +198,7 @@ def to_markdown(report):
         "|---|---|---|",
     ]
     for check in report.get("checks", []):
-        detail = str(check.get("detail", "")).replace("|", "\\|").replace("\n", " ")
+        detail = _md_cell(check.get("detail", ""))
         lines.append(f"| `{check.get('id', 'unknown')}` | **{check.get('status', 'unknown').upper()}** | {detail} |")
 
     findings = report.get("findings") or []
@@ -198,12 +210,53 @@ def to_markdown(report):
         ])
         for finding in findings:
             severity = str(finding.get("severity", "INFO")).upper()
-            header = str(finding.get("header", "")).replace("|", "\\|").replace("\n", " ")
-            message = str(finding.get("message", "")).replace("|", "\\|").replace("\n", " ")
-            remediation = str(finding.get("remediation", "")).replace("|", "\\|").replace("\n", " ")
+            header = _md_cell(finding.get("header", ""))
+            message = _md_cell(finding.get("message", ""))
+            remediation = _md_cell(finding.get("remediation", ""))
             lines.append(f"| **{severity}** | {header} | {message} | {remediation} |")
     else:
         lines.append("No header quality findings were produced.")
+
+    xray = report.get("xray")
+    if isinstance(xray, dict):
+        xray_summary = xray.get("summary") or {}
+        lines.extend([
+            "",
+            "## CSP X-Ray",
+            "",
+            f"- **Attack probes blocked:** {xray_summary.get('attack_blocked', 0)}/{xray_summary.get('attack_total', 0)} (grade `{xray_summary.get('grade', 'n/a')}`)",
+            f"- **All probes:** {xray_summary.get('blocked', 0)} blocked, {xray_summary.get('allowed', 0)} allowed",
+            f"- **Origin:** `{_md_cell(xray.get('origin', ''))}`",
+            "- **Scope:** these probes describe illustrative requests against the lab origin; the grade is not a universal policy rating.",
+            "",
+        ])
+        xray_probes = xray.get("probes") or []
+        if xray_probes:
+            lines.extend([
+                "| Probe | Request | Verdict | Directive | Why |",
+                "|---|---|---|---|---|",
+            ])
+            for probe in xray_probes:
+                directive = probe.get("directive") or "—"
+                lines.append(
+                    f"| `{_md_cell(probe.get('id', 'probe'))}` | {_md_cell(probe.get('request', ''))} "
+                    f"| **{_md_cell(probe.get('verdict', 'BLOCK'))}** | {_md_cell(directive)} "
+                    f"| {_md_cell(probe.get('explanation', ''))} |"
+                )
+        xray_findings = xray.get("findings") or []
+        if xray_findings:
+            lines.extend([
+                "",
+                "### CSP X-Ray Policy Audit",
+                "",
+            ])
+            for finding in xray_findings:
+                lines.append(
+                    f"- **{str(finding.get('severity', 'INFO')).upper()}** "
+                    f"`{_md_cell(finding.get('id', 'finding'))}`: "
+                    f"{_md_cell(finding.get('message', ''))} "
+                    f"_{_md_cell(finding.get('remediation', ''))}_"
+                )
 
     if report.get("summary"):
         summary = report["summary"]
