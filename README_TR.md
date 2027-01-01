@@ -84,7 +84,7 @@ $ styx-lab
 
 ```console
 $ python3 lab/web/security_headers_lab.py --profile secure --port 8766
-STYX-LAB 1.2.0 | profile=secure
+STYX-LAB 1.2.1 | profile=secure
 STYHQ local node: http://127.0.0.1:8766/
 Press Ctrl+C to stop.
 ```
@@ -94,7 +94,7 @@ Press Ctrl+C to stop.
 ```console
 $ curl -sI 127.0.0.1:8766 | grep -E 'HTTP|Server|Content-Security|X-Frame|Referrer'
 HTTP/1.0 200 OK
-Server: STYX-LAB/1.2.0
+Server: STYX-LAB/1.2.1
 Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 Referrer-Policy: strict-origin-when-cross-origin
 X-Frame-Options: DENY
@@ -111,12 +111,15 @@ JSON report: reports/latest-assessment.json
 Markdown report: reports/latest-assessment.md
 ```
 
+Yönlendirmeler reddedilir: başıboş bir yerel hizmet, değerlendirmeyi (veya
+kontrol panelinin sağlık sorgusunu) başka bir hedefe sektiremez.
+
 Asıl ilginç koşu `weak` profili. Her başlık mevcut olduğu için yalnızca varlığa
 bakan bir kontrol temiz görünür:
 
 ```console
 $ python3 lab/web/security_headers_lab.py --profile weak --port 8767
-STYX-LAB 1.2.0 | profile=weak
+STYX-LAB 1.2.1 | profile=weak
 STYHQ local node: http://127.0.0.1:8767/
 Press Ctrl+C to stop.
 ```
@@ -147,7 +150,7 @@ içinde yaşar. Hiçbir ağ isteği yapmaz ve yalnızca standart kütüphaneyi k
 
 ```console
 $ python3 -m lab.xray --profile weak --fail-on medium
-STYX-LAB 1.2.0 // CSP X-RAY
+STYX-LAB 1.2.1 // CSP X-RAY
 Policy: default-src * 'unsafe-inline' 'unsafe-eval'; object-src *
 ...
 Attack probes blocked: 1/8 (grade F)
@@ -294,7 +297,7 @@ STYX-LAB/
     tui.py                      terminal kontrol paneli
     xray.py                     çevrimdışı CSP X-Ray motoru, sondalar ve denetim
     web/security_headers_lab.py yerel HTTP sunucusu ve profiller
-  tests/                        98 birim ve entegrasyon testi
+  tests/                        101 birim ve entegrasyon testi
   tools/make_assets.py          gerçek çıktıdan hero, pipeline, GIF ve MP4
   tools/make_site.py            gerçek kaynaktan docs/index.html
   assets/                       hero, pipeline, demo, divider, logo
@@ -320,7 +323,7 @@ Python sürümünüzü, tam komutu ve çıktıyı ekleyin.
 ## Geliştirme
 
 ```console
-$ python3 -m unittest discover -s tests -v   # 98 test
+$ python3 -m unittest discover -s tests -v   # 101 test
 $ python3 -m compileall -q lab tests
 $ python3 tools/make_assets.py               # pillow + ffmpeg gerekir
 $ python3 tools/make_site.py                 # docs/index.html yeniden üretilir

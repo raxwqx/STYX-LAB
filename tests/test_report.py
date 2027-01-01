@@ -76,6 +76,33 @@ class AssessmentReportTests(unittest.TestCase):
         self.assertEqual(report["status"], "unavailable")
         self.assertIn("size limit", report["error"])
 
+    def test_redirect_response_is_not_followed_off_target(self):
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+
+        seen = []
+
+        class Redirector(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                seen.append(self.path)
+                self.send_response(302)
+                self.send_header("Location", "http://127.0.0.1:9/secret")
+                self.end_headers()
+
+        server = HTTPServer(("127.0.0.1", 0), Redirector)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            report = assess(server.server_address[1], timeout=2)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=3)
+        self.assertEqual(report["status"], "unavailable")
+        self.assertEqual(seen, ["/api/headers"])
+
     def test_live_secure_lab_assessment_passes(self):
         with running_server("secure") as port:
             report = assess(port, timeout=2)

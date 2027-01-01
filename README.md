@@ -84,7 +84,7 @@ install at all: `python3 lab/web/security_headers_lab.py` runs from the clone.
 
 ```console
 $ python3 lab/web/security_headers_lab.py --profile secure --port 8766
-STYX-LAB 1.2.0 | profile=secure
+STYX-LAB 1.2.1 | profile=secure
 STYHQ local node: http://127.0.0.1:8766/
 Press Ctrl+C to stop.
 ```
@@ -94,7 +94,7 @@ In a second terminal, read the headers the server actually sends:
 ```console
 $ curl -sI 127.0.0.1:8766 | grep -E 'HTTP|Server|Content-Security|X-Frame|Referrer'
 HTTP/1.0 200 OK
-Server: STYX-LAB/1.2.0
+Server: STYX-LAB/1.2.1
 Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 Referrer-Policy: strict-origin-when-cross-origin
 X-Frame-Options: DENY
@@ -111,12 +111,15 @@ JSON report: reports/latest-assessment.json
 Markdown report: reports/latest-assessment.md
 ```
 
+Redirects are refused: a stray local service cannot bounce the assessment
+(or the control deck's health probe) to a different target.
+
 The interesting run is the weak profile. Every header is present, so a
 presence-only check looks clean:
 
 ```console
 $ python3 lab/web/security_headers_lab.py --profile weak --port 8767
-STYX-LAB 1.2.0 | profile=weak
+STYX-LAB 1.2.1 | profile=weak
 STYHQ local node: http://127.0.0.1:8767/
 Press Ctrl+C to stop.
 ```
@@ -147,7 +150,7 @@ makes no network requests and uses only the standard library.
 
 ```console
 $ python3 -m lab.xray --profile weak --fail-on medium
-STYX-LAB 1.2.0 // CSP X-RAY
+STYX-LAB 1.2.1 // CSP X-RAY
 Policy: default-src * 'unsafe-inline' 'unsafe-eval'; object-src *
 ...
 Attack probes blocked: 1/8 (grade F)
@@ -294,7 +297,7 @@ STYX-LAB/
     tui.py                      terminal control deck
     xray.py                     offline CSP X-Ray engine, probes and audit
     web/security_headers_lab.py local HTTP server and profiles
-  tests/                        98 unit and integration tests
+  tests/                        101 unit and integration tests
   tools/make_assets.py          hero, pipeline, GIF and MP4 from real output
   tools/make_site.py            docs/index.html from the real source
   assets/                       hero, pipeline, demo, divider, logo
@@ -320,7 +323,7 @@ OS, Python version, the exact command, and the output.
 ## Development
 
 ```console
-$ python3 -m unittest discover -s tests -v   # 98 tests
+$ python3 -m unittest discover -s tests -v   # 101 tests
 $ python3 -m compileall -q lab tests
 $ python3 tools/make_assets.py               # needs pillow + ffmpeg
 $ python3 tools/make_site.py                 # rebuild docs/index.html

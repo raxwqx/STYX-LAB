@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.2.1 - 2027-01-01
+
+### Fixed
+
+- `lab.report` and the control-deck health probe no longer follow HTTP
+  redirects, so a stray local service cannot bounce an assessment
+  off its chosen loopback target; a redirect response is now reported
+  as unavailable/offline.
+- `lab.xray --report` now rejects report files whose top-level JSON value
+  is not an object (array, scalar, string) with a clean usage error
+  instead of a traceback.
+- The control deck now honours `--help`/`-h` and `--version`/`-V` (and
+  rejects unknown arguments with exit status 2) instead of opening the
+  interactive deck for every invocation.
+- `--fail-on` errors in `lab.report` and `lab.xray` are flushed after the
+  stdout summary, so piped output keeps the documented order.
+- Markdown reports escape the observed profile and error text like every
+  other cell, so a malformed local service cannot break the report layout.
+- Package metadata: the PyPI `Homepage` URL now points at the GitHub
+  Pages site, the deprecated table-form `license` and license classifier
+  are replaced with the SPDX expression setuptools now requires, and the
+  asset generator derives its version label from `lab.__version__`
+  instead of a hardcoded string.
+
 ## 1.2.0 - 2026-12-20
 
 ### Added

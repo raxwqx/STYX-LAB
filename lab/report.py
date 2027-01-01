@@ -6,7 +6,7 @@ from http.client import HTTPException
 import json
 from pathlib import Path
 import sys
-from urllib.request import urlopen
+from urllib.request import HTTPRedirectHandler, build_opener
 
 from lab.headers import analyze, meets_threshold, summarize
 from lab.web.security_headers_lab import (
@@ -17,6 +17,22 @@ from lab.web.security_headers_lab import (
     VERSION,
 )
 from lab.xray import run_xray
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    """Refuse redirects so a stray local service cannot bounce the
+    assessment (and its evidence) to a different target."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = build_opener(_NoRedirect)
+
+
+def urlopen(url, timeout=None):
+    """Loopback fetch that never follows redirects off the chosen target."""
+    return _OPENER.open(url, timeout=timeout)
 
 MAX_RESPONSE_BYTES = 1_000_000
 MAX_TIMEOUT = 30.0
@@ -188,7 +204,7 @@ def to_markdown(report):
         f"- **Version:** `{report.get('version', VERSION)}`",
         f"- **Created (UTC):** `{report.get('created_at', 'unknown')}`",
         f"- **Target:** `{report.get('target', 'unknown')}`",
-        f"- **Profile:** `{report.get('profile', 'unavailable')}`",
+        f"- **Profile:** `{_md_cell(report.get('profile', 'unavailable'))}`",
         f"- **Scope:** {report.get('scope', 'local only')}",
         f"- **Interpretation:** {report.get('interpretation', 'This report covers only the listed checks.')}",
         "",
@@ -281,7 +297,7 @@ def to_markdown(report):
     if report.get("fail_on"):
         lines.append(f"- Fail-on threshold: `{report['fail_on']}`")
     if report.get("error"):
-        lines.extend(["", "## Error", "", report["error"]])
+        lines.extend(["", "## Error", "", _md_cell(report["error"])])
     lines.extend([
         "",
         "> This report is a local training check, not a full security audit.",
@@ -343,6 +359,7 @@ def main(argv=None):
     print(f"Markdown report: {md_path}")
 
     if report.get("fail_on_triggered"):
+        sys.stdout.flush()  # keep stdout/stderr order when both are piped
         print(
             f"error: --fail-on {args.fail_on}: findings at or above "
             f"'{args.fail_on}' severity were detected",

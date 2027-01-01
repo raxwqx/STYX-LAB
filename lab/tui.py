@@ -10,7 +10,22 @@ import time
 import unicodedata
 from http.client import HTTPException
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import HTTPRedirectHandler, build_opener
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    """Refuse redirects: the health probe must stay on the chosen port."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = build_opener(_NoRedirect)
+
+
+def urlopen(url, timeout=None):
+    """Loopback fetch that never follows redirects off the chosen target."""
+    return _OPENER.open(url, timeout=timeout)
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = ROOT / "lab" / "web" / "security_headers_lab.py"
@@ -25,7 +40,7 @@ YELLOW = "\033[93m"
 DIM = "\033[90m"
 MAGENTA = "\033[95m"
 RESET = "\033[0m"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 
 PROFILE_PORTS = {"secure": 8766, "baseline": 8765, "weak": 8767}
 MAX_HEALTH_BYTES = 65536
@@ -350,7 +365,28 @@ def read_scenario():
     pause()
 
 
-def main():
+USAGE = """STYX-LAB terminal control deck.
+
+usage: styx-lab [-h|--help] [-V|--version]
+
+With no arguments the interactive control deck opens. The deck launches the
+local lab profiles, runs the test suite and the assessment, and evaluates
+CSP policies with the offline X-Ray. Everything stays on 127.0.0.1.
+"""
+
+
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args:
+        if args in (["-h"], ["--help"]):
+            print(USAGE)
+            return 0
+        if args in (["-V"], ["--version"]):
+            print(f"STYX-LAB {APP_VERSION}")
+            return 0
+        print(f"error: unknown argument(s): {' '.join(args)}", file=sys.stderr)
+        print("Try 'styx-lab --help'.", file=sys.stderr)
+        return 2
     if not SERVER.is_file():
         print(color("ERROR: Web security module not found.", RED))
         return 1
