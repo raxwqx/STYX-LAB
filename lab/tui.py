@@ -40,7 +40,7 @@ YELLOW = "\033[93m"
 DIM = "\033[90m"
 MAGENTA = "\033[95m"
 RESET = "\033[0m"
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.2.2"
 
 PROFILE_PORTS = {"secure": 8766, "baseline": 8765, "weak": 8767}
 MAX_HEALTH_BYTES = 65536

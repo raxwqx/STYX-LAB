@@ -542,6 +542,54 @@ class XrayIntegrationTests(unittest.TestCase):
         self.assertEqual(baseline["xray"]["summary"]["grade"], "F")
         self.assertIn("xray-no-policy", to_markdown(baseline))
 
+    def test_data_script_is_blocked_by_default_src_star(self):
+        result = run_xray("default-src * 'unsafe-inline' 'unsafe-eval'; object-src *")
+        data_script = next(p for p in result["probes"] if p["id"] == "data-script")
+        self.assertFalse(data_script["allowed"])
+        self.assertEqual(data_script["verdict"], "BLOCK")
+
+    def test_strict_dynamic_ignores_unsafe_inline_for_inline_script(self):
+        result = run_xray("script-src 'strict-dynamic' 'unsafe-inline'")
+        inline = next(p for p in result["probes"] if p["id"] == "inline-script")
+        self.assertFalse(inline["allowed"])
+        self.assertEqual(inline["verdict"], "BLOCK")
+        self.assertEqual(inline["reason"], "unsafe-inline-ignored")
+
+    def test_base_uri_does_not_inherit_from_default_src(self):
+        result = run_xray("default-src 'self'")
+        base = next(p for p in result["probes"] if p["id"] == "base-hijack")
+        self.assertTrue(base["allowed"])
+        self.assertEqual(base["verdict"], "ALLOW")
+
+    def test_duplicate_directive_keeps_first_copy(self):
+        result = run_xray("script-src 'self' https://first.example; script-src *")
+        remote = check(
+            "script-src 'self' https://first.example; script-src *",
+            "script",
+            "https://evil.example/x.js",
+        )
+        self.assertFalse(remote["allowed"])
+
+    def test_script_inline_with_matching_nonce_is_allowed(self):
+        decision = check(
+            "script-src 'nonce-abc123'",
+            "script-inline",
+            None,
+            nonce="abc123",
+        )
+        self.assertTrue(decision["allowed"])
+        self.assertEqual(decision["reason"], "nonce")
+
+    def test_script_inline_without_matching_nonce_is_blocked(self):
+        decision = check(
+            "script-src 'nonce-abc123'",
+            "script-inline",
+            None,
+            nonce="other",
+        )
+        self.assertFalse(decision["allowed"])
+        self.assertEqual(decision["reason"], "blocked-by-source-list")
+
     def test_report_marks_unknown_profile_with_unhashable_json_safely(self):
         responses = [
             (200, {"profile": {"nested": True}, "headers": {}}, {}),
