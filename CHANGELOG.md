@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.2 - 2027-01-01
+
+### Fixed
+
+- CSP X-Ray: nonce matched inline scripts are now explicitly verified; strict-dynamic keeps
+  ignoring `'unsafe-inline'` for scripts when no matching nonce/hash is present; duplicate
+  directives keep the first copy as browsers do; `base-hijack` stays allowed when `base-uri`
+  is absent (no inheritance from `default-src`).
+- New regression tests: data: script blocked by `default-src *`, nonce match/mismatch for
+  inline scripts, duplicate-directive first-wins, and non-object report JSON handling.
+
 ## 1.2.1 - 2027-01-01
 
 ### Fixed

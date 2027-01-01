@@ -43,7 +43,7 @@ class ProjectStructureTests(unittest.TestCase):
                 ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
 
     def test_release_versions_are_consistent(self):
-        self.assertEqual(__version__, "1.2.1")
+        self.assertEqual(__version__, "1.2.2")
         self.assertEqual(VERSION, __version__)
         self.assertEqual(APP_VERSION, __version__)
         pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")

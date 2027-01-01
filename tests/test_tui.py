@@ -12,7 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from lab.tui import DIM, display_width, draw_box, fit, health, unlock_splash  # noqa: E402
+from lab.tui import APP_VERSION, DIM, display_width, draw_box, fit, health, unlock_splash  # noqa: E402
 
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 BOX_PREFIXES = ("╔", "╠", "╚", "║", "╭", "├", "╰", "│")
@@ -97,7 +97,10 @@ class TerminalInterfaceTests(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn(needle, result.stdout)
+                if argv == ["--help"]:
+                    self.assertIn(needle, result.stdout)
+                else:
+                    self.assertEqual(result.stdout.strip(), f"STYX-LAB {APP_VERSION}")
                 self.assertNotIn("COMMAND CENTER", result.stdout)
 
     def test_interactive_splash_animates_locked_to_unlocked(self):
