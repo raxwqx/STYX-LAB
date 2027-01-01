@@ -505,6 +505,17 @@ class XrayCliTests(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertIn("usage:", err)
 
+    def test_report_with_non_object_json_fails_with_usage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for payload in ("[]", "42", '"text"'):
+                with self.subTest(payload=payload):
+                    report_path = Path(directory) / "report.json"
+                    report_path.write_text(payload, encoding="utf-8")
+                    code, _out, err = run_cli(["--report", str(report_path)])
+                    self.assertEqual(code, 2)
+                    self.assertIn("JSON object", err)
+                    self.assertNotIn("Traceback", err)
+
 
 class XrayIntegrationTests(unittest.TestCase):
     def test_report_includes_xray_evidence_and_markdown_section(self):

@@ -1075,6 +1075,8 @@ def _policy_from_report(path):
     from lab.web.security_headers_lab import PROFILE_HEADERS, PROFILES
 
     data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("Report must be a JSON object with a CSP policy or profile.")
     xray_data = data.get("xray")
     if isinstance(xray_data, dict) and "policy" in xray_data:
         return xray_data.get("policy")
@@ -1151,6 +1153,7 @@ def main(argv=None):
 
     triggered = meets_threshold(result["findings"], args.fail_on)
     if triggered:
+        sys.stdout.flush()  # keep stdout/stderr order when both are piped
         print(
             f"error: --fail-on {args.fail_on}: policy findings at or above "
             f"'{args.fail_on}' severity were detected",

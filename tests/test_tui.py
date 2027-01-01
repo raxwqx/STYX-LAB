@@ -85,6 +85,21 @@ class TerminalInterfaceTests(unittest.TestCase):
         self.assertIn("Launch weak profile", result.stdout)
         self.assertIn("Stay sharp", result.stdout)
 
+    def test_help_and_version_arguments_do_not_open_the_deck(self):
+        for argv, needle in ((["--help"], "usage: styx-lab"), (["--version"], "STYX-LAB 1.2.1")):
+            with self.subTest(argv=argv):
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "lab" / "tui.py"), *argv],
+                    capture_output=True,
+                    text=True,
+                    cwd=ROOT,
+                    timeout=10,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(needle, result.stdout)
+                self.assertNotIn("COMMAND CENTER", result.stdout)
+
     def test_interactive_splash_animates_locked_to_unlocked(self):
         fake_stdout = FakeTTY()
         with patch.dict(os.environ, {"TERM": "xterm"}, clear=False):

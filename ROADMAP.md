@@ -25,6 +25,12 @@ This roadmap describes possible follow-up work, not currently implemented featur
 - [x] Bug fixes: CSP fallback/duplicate handling, report profile safety,
       bounded health reads, and complete installer manifest
 
+## v1.2.1 baseline
+
+- [x] Refuse HTTP redirects in the assessment and health probe (loopback-only guarantee)
+- [x] Reject non-object JSON reports in `lab.xray --report` with a clean usage error
+- [x] Control-deck `--help`/`--version` instead of always opening the interactive deck
+
 ## Future candidates
 
 - [ ] Add another self-contained web defensive scenario with dedicated tests

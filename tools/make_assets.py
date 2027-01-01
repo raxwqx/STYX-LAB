@@ -31,6 +31,11 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from lab import __version__ as VERSION  # noqa: E402
+
 BG = "#0b1524"
 PANEL = "#101e31"
 EDGE = "#2a3e57"
@@ -424,7 +429,7 @@ def build_hero():
         letter-spacing="1" fill="#6f8198">no external hosts contacted</text>
   <text x="1080" y="378" text-anchor="middle"
         font-family="Fira Code, DejaVu Sans Mono, monospace" font-size="11"
-        letter-spacing="1" fill="#7d8ea4">v1.2.0</text>
+        letter-spacing="1" fill="#7d8ea4">v{VERSION}</text>
 
   <line x1="890" y1="56" x2="890" y2="368" stroke="{CREAM}" stroke-opacity="0.10"
         stroke-dasharray="2 7"/>
@@ -514,7 +519,7 @@ def build_pipeline():
         font-size="12" letter-spacing="1" fill="#7d8ea4">loopback only &#183; no external hosts contacted</text>
   <text x="1208" y="222" text-anchor="end"
         font-family="Fira Code, DejaVu Sans Mono, monospace" font-size="11"
-        letter-spacing="1" fill="#6f8198">v1.2.0</text>
+        letter-spacing="1" fill="#6f8198">v{VERSION}</text>
 </svg>
 """
     (ASSETS / "pipeline.svg").write_text(svg, encoding="utf-8")

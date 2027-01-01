@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8766
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
